@@ -1,51 +1,40 @@
 # Progress Tracker
+Update this file whenever the current phase, active feature, or implementation state changes.
 
 ## Current Phase
-In Progress
+- Not Started
 
 ## Current Goal
-Day 1: Environment setup + core services initialization
+- Environment setup + core services initialization
 
 ---
 
 ## Completed
-- Project scope defined
-- Architecture finalized
-- Tech stack selected
+- Not yet.
 
 ---
 
 ## In Progress
-- FastAPI setup
-- LLM service integration
-- Embedding model setup (BGE)
-- Chroma initialization
+- Not yet.
 
 ---
 
 ## Next Up
-- Task extraction (Planner Agent)
-- JSON schema enforcement
+- Not yet. 
 
 ---
 
 ## Open Questions
-- How strict should sprint estimation be?
-- Should assignment consider workload balancing?
+- Not yet.
 
 ---
 
 ## Architecture Decisions
 
-- Using Hybrid RAG for better retrieval quality
-- Using BGE embeddings for free + strong performance
-- Using Chroma for local vector storage
-- Using 2-agent system to separate concerns
+- Not yet.
 
 ---
 
 ## Session Notes
 
-- Focus on getting LLM output correct early
-- Avoid premature UI work
-- Validate JSON output before moving ahead
+- Not yet.
