@@ -6,7 +6,7 @@
 |-------------|-----------------------------------|------|
 | Backend     | FastAPI                           | API layer for orchestration |
 | UI          | Streamlit                         | User interface |
-| LLM         | OpenAI + fallback (Groq/local)    | Task extraction + planning |
+| LLM         | Groq + fallback (Ollama)    | Task extraction + planning |
 | Embeddings  | BGE (sentence-transformers)       | Semantic retrieval |
 | Vector DB   | Chroma                            | Stores team + doc embeddings |
 | RAG         | LlamaIndex                        | Retrieval orchestration |
