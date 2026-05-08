@@ -5,24 +5,26 @@ Update this file whenever the current phase, active feature, or implementation s
 - In Progress
 
 ## Current Goal
-- Implement the sprint planner agent, LLM service, and sprint data model
+- Validate end-to-end planning flow and ensure response schema enforcement
 
 ---
 
 ## Completed
 - Environment setup + core services initialization
+- Sprint planner agent implementation
+- LLM service with Groq primary and Ollama fallback
+- Sprint model validation and logging setup
+- FastAPI app with `GET /api/health` and `POST /api/plan-sprint` endpoints (`app/main.py`, `app/config.py`)
 
 ---
 
 ## In Progress
-- Sprint planner agent implementation
-- LLM service with Groq primary and Ollama fallback
-- Sprint model validation and logging setup
+- End-to-end validation of the sprint planning flow
 
 ---
 
 ## Next Up
-- Validate end-to-end planning flow and ensure response schema enforcement
+- UI integration with the `/api/plan-sprint` endpoint
 
 ---
 
@@ -33,10 +35,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Architecture Decisions
 
-- Not yet.
+- `app/config.py` uses a plain `dataclass` for `Settings` (no `pydantic-settings` dependency in the project).
+- `sys.path.insert` in `app/main.py` is required so `agents/`, `models/`, and `logger.py` at the project root are importable from within the `app/` package.
 
 ---
 
 ## Session Notes
 
-- Not yet.
+- Implemented feature spec `02_create_sprint_plan_endpoint.md`.
+- `GET /api/health` returns `{"status": "ok"}` with HTTP 200.
+- `POST /api/plan-sprint` validates the transcript via Pydantic, delegates to `PlannerAgent`, and returns the plan dict directly.
+- `ValueError` from the agent → HTTP 422; any other exception → HTTP 500.
+- All log lines route through `get_logger(__name__)` to `logs/TaskForgeAI <date>.log`.

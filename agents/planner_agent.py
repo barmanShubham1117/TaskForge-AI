@@ -57,7 +57,7 @@ class PlannerAgent:
 def create_planner_agent() -> PlannerAgent:
     return PlannerAgent()
 
-if __name__ == "__main__":
-    agent = create_planner_agent()
-    plan =  agent.plan_from_transcript("Build a login page.")
-    print(json.dumps(plan, indent=2))
+# if __name__ == "__main__":
+#     agent = create_planner_agent()
+#     plan =  agent.plan_from_transcript("Build a login page.")
+#     print(json.dumps(plan, indent=2))
