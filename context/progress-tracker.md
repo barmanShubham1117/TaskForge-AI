@@ -2,25 +2,27 @@
 Update this file whenever the current phase, active feature, or implementation state changes.
 
 ## Current Phase
-- Not Started
+- In Progress
 
 ## Current Goal
-- Environment setup + core services initialization
+- Implement the sprint planner agent, LLM service, and sprint data model
 
 ---
 
 ## Completed
-- Not yet.
+- Environment setup + core services initialization
 
 ---
 
 ## In Progress
-- Not yet.
+- Sprint planner agent implementation
+- LLM service with Groq primary and Ollama fallback
+- Sprint model validation and logging setup
 
 ---
 
 ## Next Up
-- Not yet. 
+- Validate end-to-end planning flow and ensure response schema enforcement
 
 ---
 

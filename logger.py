@@ -24,7 +24,7 @@ class DailyLogger:
 
     def __init__(self):
         """Initialize the logger with the logs directory."""
-        self.logs_dir = Path(__file__).parent.parent / "logs"
+        self.logs_dir = Path(__file__).parent / "logs"
         self.logs_dir.mkdir(exist_ok=True)
 
     def get_logger(self, name: str) -> logging.Logger:
@@ -49,7 +49,7 @@ class DailyLogger:
 
         # Create daily log file
         today = datetime.now().strftime("%Y-%m-%d")
-        log_file = self.logs_dir / f"{today}.log"
+        log_file = self.logs_dir / f"TaskForgeAI {today}.log"
 
         # File handler with detailed formatting
         file_handler = logging.FileHandler(log_file, encoding="utf-8")

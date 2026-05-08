@@ -60,3 +60,9 @@ venv.bak/
 .DS_Store
 Thumbs.db
 ehthumbs.db
+
+# Log files
+*.log
+
+# Sample Files
+test.py
