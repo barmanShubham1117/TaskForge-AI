@@ -66,3 +66,6 @@ ehthumbs.db
 
 # Sample Files
 test.py
+
+# ChromaDB files
+chroma_data/

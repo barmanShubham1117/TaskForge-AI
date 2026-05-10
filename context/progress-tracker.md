@@ -15,6 +15,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - LLM service with Groq primary and Ollama fallback
 - Sprint model validation and logging setup
 - FastAPI app with `GET /api/health` and `POST /api/plan-sprint` endpoints (`app/main.py`, `app/config.py`)
+- Embedding service with lazy loading and singleton pattern (`services/embedding_service.py`)
 
 ---
 

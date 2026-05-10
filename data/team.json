@@ -1,0 +1,41 @@
+[
+  {
+    "id": "1",
+    "name": "Rahul",
+    "role": "Frontend Developer",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Tailwind",
+      "Redux"
+    ],
+    "experience": 3,
+    "availability": "High"
+  },
+  {
+    "id": "2",
+    "name": "Ankit",
+    "role": "Backend Developer",
+    "skills": [
+      "FastAPI",
+      "Python",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "experience": 4,
+    "availability": "Medium"
+  },
+  {
+    "id": "3",
+    "name": "Priya",
+    "role": "DevOps Engineer",
+    "skills": [
+      "AWS",
+      "CI/CD",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "experience": 5,
+    "availability": "Low"
+  }
+]
