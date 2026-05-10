@@ -8,6 +8,7 @@ EMPLOYEE_JSON_SCHEMA: Dict[str, Any] = {
     "properties": {
         "id": {"type": "string"},
         "name": {"type": "string"},
+        "email": {"type": "string"},
         "role": {"type": "string"},
         "skills": {
             "type": "array",
@@ -25,6 +26,7 @@ EMPLOYEE_JSON_SCHEMA: Dict[str, Any] = {
 class Employee:
     id: str
     name: str
+    email: str
     role: str
     skills: List[str]
     experience: int
@@ -35,6 +37,7 @@ class Employee:
         return cls(
             id=str(data.get("id", "")).strip(),
             name=str(data.get("name", "")).strip(),
+            email=str(data.get("email", "")).strip(),
             role=str(data.get("role", "")).strip(),
             skills=[str(item).strip() for item in data.get("skills", [])],
             experience=int(data.get("experience", 0)),
@@ -45,6 +48,7 @@ class Employee:
         return {
             "id": self.id,
             "name": self.name,
+            "email": self.email,
             "role": self.role,
             "skills": self.skills,
             "experience": self.experience,
@@ -64,7 +68,7 @@ def validate_employee(data: Dict[str, Any]) -> Employee:
     if not isinstance(data, dict):
         raise ValueError("Employee data must be a JSON object")
 
-    required_fields = ["id", "name", "role", "skills", "experience", "availability"]
+    required_fields = ["id", "name", "email", "role", "skills", "experience", "availability"]
     for field in required_fields:
         if field not in data:
             raise ValueError(f"Employee data missing required field '{field}'")
@@ -76,6 +80,10 @@ def validate_employee(data: Dict[str, Any]) -> Employee:
     # Validate name
     if not isinstance(data["name"], str) or not data["name"].strip():
         raise ValueError("Employee 'name' must be a non-empty string")
+    
+    # Validate email
+    if not isinstance(data["email"], str) or not data["email"].strip():
+        raise ValueError("Employee 'email' must be a non-empty string")
 
     # Validate role
     if not isinstance(data["role"], str) or not data["role"].strip():
