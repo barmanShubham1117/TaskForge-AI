@@ -15,7 +15,8 @@ EMPLOYEE_JSON_SCHEMA: Dict[str, Any] = {
             "items": {"type": "string"}
         },
         "experience": {"type": "integer"},
-        "availability": {"type": "string"}
+        "availability": {"type": "string"},
+        "additional_info": {"type": "string"},
     },
     "required": ["id", "name", "role", "skills", "experience", "availability"],
     "additionalProperties": False
@@ -31,6 +32,7 @@ class Employee:
     skills: List[str]
     experience: int
     availability: str
+    additional_info: str = ""
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Employee":
@@ -42,6 +44,7 @@ class Employee:
             skills=[str(item).strip() for item in data.get("skills", [])],
             experience=int(data.get("experience", 0)),
             availability=str(data.get("availability", "")).strip(),
+            additional_info=str(data.get("additional_info", "")).strip(),
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -53,6 +56,7 @@ class Employee:
             "skills": self.skills,
             "experience": self.experience,
             "availability": self.availability,
+            "additional_info": self.additional_info,
         }
 
 
@@ -101,5 +105,9 @@ def validate_employee(data: Dict[str, Any]) -> Employee:
     # Validate availability
     if not isinstance(data["availability"], str) or data["availability"] not in ["High", "Medium", "Low"]:
         raise ValueError("Employee 'availability' must be one of: 'High', 'Medium', 'Low'")
+
+    # Validate additional_info
+    if "additional_info" in data and not isinstance(data["additional_info"], str):
+        raise ValueError("Employee 'additional_info' must be a string")
 
     return Employee.from_dict(data)

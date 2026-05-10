@@ -26,9 +26,18 @@ class IngestionPipeline:
         self.documents_collection = "documents"
 
     def _create_employee_text(self, employee: Dict[str, Any]) -> str:
-        """Create searchable text representation from employee data."""
-        skills_text = ", ".join(employee.get("skills", []))
-        return f"{employee.get('name', '')} {employee.get('role', '')} {skills_text}"
+        """Create a rich natural-language representation of an employee for semantic search and embeddings."""
+
+        name = employee.get("name", "")
+        role = employee.get("role", "")
+        experience = employee.get("experience", 0)
+        availability = employee.get("availability", "")
+        skills = employee.get("skills", [])
+        additional_info = employee.get("additional_info", "")
+
+        skills_text = ", ".join(skills)
+
+        return f"""{name} is a {role} with {experience} years of professional experience. Core skills include {skills_text}. Availability status is {availability}. Additional background: {additional_info or "N/A"}. This employee is suitable for projects related to {skills_text}.""".strip()
 
     def _retry_embedding(self, text: str, max_retries: int = 2) -> List[float]:
         """Generate embedding with retry logic and exponential backoff."""
@@ -111,6 +120,7 @@ class IngestionPipeline:
                 "availability": validated_employee.availability,
                 "experience": validated_employee.experience,
                 "role": validated_employee.role,
+                "additional_info": validated_employee.additional_info,
             }
 
             # Add to database with retry
@@ -166,6 +176,7 @@ class IngestionPipeline:
                         "availability": validated_employee.availability,
                         "experience": validated_employee.experience,
                         "role": validated_employee.role,
+                        "additional_info": validated_employee.additional_info,
                     }
 
                     batch_ids.append(validated_employee.id)
