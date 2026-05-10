@@ -5,7 +5,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - In Progress
 
 ## Current Goal
-- Validate end-to-end planning flow and ensure response schema enforcement
+- Implement ingestion pipeline for employee and document data
 
 ---
 
@@ -17,11 +17,13 @@ Update this file whenever the current phase, active feature, or implementation s
 - FastAPI app with `GET /api/health` and `POST /api/plan-sprint` endpoints (`app/main.py`, `app/config.py`)
 - Embedding service with lazy loading and singleton pattern (`services/embedding_service.py`)
 - Database service with ChromaDB persistence and CRUD operations (`services/db_service.py`)
+- End-to-end validation of the sprint planning flow
+- Ingestion pipeline implementation (employee model and ingestion pipeline)
 
 ---
 
 ## In Progress
-- End-to-end validation of the sprint planning flow
+- Not yet.
 
 ---
 

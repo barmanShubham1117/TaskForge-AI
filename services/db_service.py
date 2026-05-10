@@ -115,7 +115,7 @@ class DBService:
         collection = self.get_or_create_collection(collection_name)
         
         try:
-            collection.add(
+            collection.upsert(
                 ids=[document_id],
                 documents=[document],
                 embeddings=[embedding],
@@ -169,7 +169,7 @@ class DBService:
         collection = self.get_or_create_collection(collection_name)
         
         try:
-            collection.add(
+            collection.upsert(
                 ids=ids,
                 documents=documents,
                 embeddings=embeddings,
