@@ -5,7 +5,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - In Progress
 
 ## Current Goal
-- Implement ingestion pipeline for employee and document data
+- Implement retrieval pipeline for employee and document data
 
 ---
 
@@ -19,6 +19,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Database service with ChromaDB persistence and CRUD operations (`services/db_service.py`)
 - End-to-end validation of the sprint planning flow
 - Ingestion pipeline implementation (employee model and ingestion pipeline)
+- Retrieval pipeline implementation
 
 ---
 
