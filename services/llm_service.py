@@ -77,7 +77,7 @@ class LLMService:
             ],
             response_format={ 'type': 'json_schema', 'json_schema': { 'name': 'sprint_plan', 'strict': True, 'schema': schema, }, },
             temperature=0.2,
-            max_completion_tokens=2000,
+            max_completion_tokens=4000,
             stream=False
         )
 
@@ -95,7 +95,7 @@ class LLMService:
             "model": self.ollama_model,
             "prompt": prompt,
             "temperature": 0.2,
-            "max_tokens": 2000,
+            "max_tokens": 4000,
             'stream': False,
             'format': schema
         }

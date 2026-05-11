@@ -20,17 +20,16 @@ class PlannerAgent:
             self.logger.warning('Transcript is very short; output may lack detail.')
 
     def _build_prompt(self, transcript: str) -> str:
-        schema_text = json.dumps(SPRINT_PLAN_JSON_SCHEMA, indent=2)
         return (
-            "Create a structured sprint series plan from the meeting transcript below. "
-            "Your response must be valid JSON only and must conform exactly to the provided schema. "
-            "Do not add any extra fields. Use one or more sprints as needed based on the transcript.\n\n"
-            "Schema:\n"
-            f"{schema_text}\n\n"
-            "Meeting transcript:\n"
-            '"""\n'
-            f"{transcript.strip()}\n"
-            '"""'
+            "You are an expert sprint planner. Create a detailed sprint series plan from this meeting transcript.\n\n"
+            "Requirements:\n"
+            "- Generate sprints series based on the transcript content\n"
+            "- Each sprint must have: sprint_name, sprint_number, goal, start_date, end_date, status, release_target, stakeholders, objectives, tasks\n"
+            "- Tasks must include: id, title, description, story_points (1-13), priority (High/Medium/Low), status (Planned), assignee (null), dependencies (array), tags (array)\n"
+            "- Use realistic dates starting from 2026-05-15\n"
+            "- Make the plan comprehensive but focused on the transcript's main topics\n\n"
+            f"Transcript:\n{transcript.strip()}\n\n"
+            "Return only valid JSON matching the required schema structure."
         )
 
     def plan_from_transcript(self, transcript: str) -> Dict[str, Any]:
