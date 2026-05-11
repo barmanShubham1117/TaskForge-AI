@@ -225,7 +225,8 @@ class DBService:
             raise RuntimeError(f"Failed to retrieve documents from collection '{collection_name}': {e}") from e
     
     def query_documents(self, collection_name: str, query_embeddings: Optional[List[List[float]]] = None, 
-                       query_text: Optional[str] = None, n_results: int = 10) -> List[Dict[str, Any]]:
+                       query_text: Optional[str] = None, n_results: int = 10,
+                       where: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         """
         Query documents by embeddings, text, or both.
         
@@ -234,6 +235,7 @@ class DBService:
             query_embeddings: Optional list of query embeddings
             query_text: Optional query text for keyword search
             n_results: Maximum number of results to return
+            where: Optional metadata filter for the query
             
         Returns:
             List of query result dictionaries with documents, scores, and metadata
@@ -260,6 +262,8 @@ class DBService:
                 query_params["query_embeddings"] = query_embeddings
             if query_text is not None:
                 query_params["query_texts"] = [query_text]
+            if where is not None:
+                query_params["where"] = where
             
             results = collection.query(**query_params)
             

@@ -51,21 +51,9 @@ SPRINT_PLAN_JSON_SCHEMA: Dict[str, Any] = {
                             "required": ["id", "title", "description", "story_points", "priority", "status", "assignee", "dependencies", "tags"],
                             "additionalProperties": False
                         }
-                    },
-                    "risks": {
-                        "type": "array",
-                        "items": {"type": "string"}
-                    },
-                    "assumptions": {
-                        "type": "array",
-                        "items": {"type": "string"}
-                    },
-                    "metrics": {
-                        "type": "array",
-                        "items": {"type": "string"}
                     }
                 },
-                "required": ["sprint_name", "sprint_number", "goal", "start_date", "end_date", "status", "release_target", "stakeholders", "objectives", "tasks", "risks", "assumptions", "metrics"],
+                "required": ["sprint_name", "sprint_number", "goal", "start_date", "end_date", "status", "release_target", "stakeholders", "objectives", "tasks"],
                 "additionalProperties": False
             }
         },
@@ -151,7 +139,7 @@ class Sprint:
         )
 
     def to_dict(self) -> Dict[str, Any]:
-        return {
+        result = {
             "sprint_name": self.sprint_name,
             "sprint_number": self.sprint_number,
             "goal": self.goal,
@@ -162,10 +150,15 @@ class Sprint:
             "stakeholders": self.stakeholders,
             "objectives": self.objectives,
             "tasks": [task.to_dict() for task in self.tasks],
-            "risks": self.risks,
-            "assumptions": self.assumptions,
-            "metrics": self.metrics,
         }
+        # Only include optional fields if they have content
+        if self.risks:
+            result["risks"] = self.risks
+        if self.assumptions:
+            result["assumptions"] = self.assumptions
+        if self.metrics:
+            result["metrics"] = self.metrics
+        return result
 
 
 @dataclass
@@ -211,7 +204,7 @@ def validate_sprint_plan(data: Dict[str, Any]) -> SprintPlan:
 
         required_sprint_fields = [
             "sprint_name", "sprint_number", "goal", "start_date", "end_date", "status",
-            "release_target", "stakeholders", "objectives", "tasks", "risks", "assumptions", "metrics",
+            "release_target", "stakeholders", "objectives", "tasks",
         ]
         for field_name in required_sprint_fields:
             if field_name not in sprint_payload:
@@ -219,9 +212,6 @@ def validate_sprint_plan(data: Dict[str, Any]) -> SprintPlan:
 
         _validate_string_list(f"Sprint {sprint_index} stakeholders", sprint_payload["stakeholders"])
         _validate_string_list(f"Sprint {sprint_index} objectives", sprint_payload["objectives"])
-        _validate_string_list(f"Sprint {sprint_index} risks", sprint_payload["risks"])
-        _validate_string_list(f"Sprint {sprint_index} assumptions", sprint_payload["assumptions"])
-        _validate_string_list(f"Sprint {sprint_index} metrics", sprint_payload["metrics"])
 
         if not isinstance(sprint_payload["tasks"], list):
             raise ValueError(f"Sprint {sprint_index} tasks must be a list")

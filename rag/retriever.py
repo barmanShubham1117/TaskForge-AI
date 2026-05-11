@@ -65,6 +65,16 @@ class RetrievalPipeline:
         formatted.sort(key=lambda x: x["relevance_score"], reverse=True)
         return formatted
 
+    def _search_collection(self, collection_name: str, embedding: List[float], n_results: int, filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+        """Search a specific collection using an existing embedding and optional filters."""
+        raw_results = self.db_service.query_documents(
+            collection_name=collection_name,
+            query_embeddings=[embedding],
+            n_results=n_results,
+            where=filters
+        )
+        return self._format_results(raw_results)
+
     def retrieve_employees(self, query: str, n_results: int = 5, filters: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         """Retrieve semantically relevant employees."""
         n_results = self._validate_query(query, n_results)
@@ -75,12 +85,7 @@ class RetrievalPipeline:
 
         try:
             embedding = self._embed_query(query)
-            raw_results = self.db_service.query_documents(
-                collection_name=self.employees_collection,
-                query_embeddings=[embedding],
-                n_results=n_results
-            )
-            formatted_results = self._format_results(raw_results)
+            formatted_results = self._search_collection(self.employees_collection, embedding, n_results, filters)
             logger.info(f"Retrieved {len(formatted_results)} employees")
             return formatted_results
         except Exception as error:
@@ -97,12 +102,7 @@ class RetrievalPipeline:
 
         try:
             embedding = self._embed_query(query)
-            raw_results = self.db_service.query_documents(
-                collection_name=self.documents_collection,
-                query_embeddings=[embedding],
-                n_results=n_results
-            )
-            formatted_results = self._format_results(raw_results)
+            formatted_results = self._search_collection(self.documents_collection, embedding, n_results, filters)
             logger.info(f"Retrieved {len(formatted_results)} documents")
             return formatted_results
         except Exception as error:
@@ -120,8 +120,8 @@ class RetrievalPipeline:
         try:
             embedding = self._embed_query(query)  # Embed once, reuse
 
-            employees = self.retrieve_employees(query, n_results)
-            documents = self.retrieve_documents(query, n_results)
+            employees = self._search_collection(self.employees_collection, embedding, n_results)
+            documents = self._search_collection(self.documents_collection, embedding, n_results)
 
             total_results = len(employees) + len(documents)
             logger.info(f"Retrieved {total_results} total results ({len(employees)} employees, {len(documents)} documents)")

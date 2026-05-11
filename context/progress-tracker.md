@@ -5,7 +5,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - In Progress
 
 ## Current Goal
-- Implement retrieval pipeline for employee and document data
+- Implement assigner agent and retrieval tooling for task assignment
 
 ---
 
@@ -20,6 +20,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - End-to-end validation of the sprint planning flow
 - Ingestion pipeline implementation (employee model and ingestion pipeline)
 - Retrieval pipeline implementation
+- Assigner agent and retrieval tools implementation
 
 ---
 
