@@ -5,7 +5,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - In Progress
 
 ## Current Goal
-- Implement assigner agent and retrieval tooling for task assignment
+- UI integration with backend API endpoints
 
 ---
 
@@ -21,6 +21,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Ingestion pipeline implementation (employee model and ingestion pipeline)
 - Retrieval pipeline implementation
 - Assigner agent and retrieval tools implementation
+- Backend API endpoints implementation (`08_create_backend_endpoints.md`)
 
 ---
 
@@ -48,8 +49,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Session Notes
 
+- Added FastAPI lifespan startup warmup so `EmbeddingService` loads the BGE embedding model before serving requests; embedding loading now prefers the local model cache before downloading.
+- Started feature spec `08_create_backend_endpoints.md`; `context/architecture-context.md` was referenced by instructions but the available architecture file is `context/architecture.md`.
+- Implemented feature spec `08_create_backend_endpoints.md`.
+- `GET /api/health` returns the standard response envelope with `{ "status": "ok" }`.
+- Added employee CRUD endpoints under `/api/employees` and `/api/employees/bulk`.
+- `POST /api/plan-sprint` now verifies employee data, runs `PlannerAgent`, then runs `AssignerAgent`, returning an assigned plan in the standard response envelope.
 - Implemented feature spec `02_create_sprint_plan_endpoint.md`.
-- `GET /api/health` returns `{"status": "ok"}` with HTTP 200.
-- `POST /api/plan-sprint` validates the transcript via Pydantic, delegates to `PlannerAgent`, and returns the plan dict directly.
 - `ValueError` from the agent → HTTP 422; any other exception → HTTP 500.
 - All log lines route through `get_logger(__name__)` to `logs/TaskForgeAI <date>.log`.

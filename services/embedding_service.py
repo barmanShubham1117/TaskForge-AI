@@ -44,7 +44,12 @@ class EmbeddingService:
         if cls._model is None:
             logger.info(f"Loading embedding model: {cls._model_name}")
             try:
-                cls._model = SentenceTransformer(cls._model_name)
+                try:
+                    cls._model = SentenceTransformer(cls._model_name, local_files_only=True)
+                    logger.info(f"Loaded embedding model from local cache: {cls._model_name}")
+                except Exception:
+                    logger.info(f"Embedding model not available in local cache; downloading: {cls._model_name}")
+                    cls._model = SentenceTransformer(cls._model_name)
                 logger.info(f"Successfully loaded embedding model: {cls._model_name}")
             except Exception as e:
                 logger.error(f"Failed to load embedding model {cls._model_name}: {e}", exc_info=True)
