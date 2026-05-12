@@ -22,6 +22,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Retrieval pipeline implementation
 - Assigner agent and retrieval tools implementation
 - Backend API endpoints implementation (`08_create_backend_endpoints.md`)
+- README documentation created
 
 ---
 

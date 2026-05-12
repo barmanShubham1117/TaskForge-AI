@@ -1,0 +1,211 @@
+# TaskForge AI
+
+TaskForge AI is an AI-powered sprint planning assistant that converts unstructured meeting transcripts into structured sprint plans with task assignments.
+
+It is built as an MVP to help development teams turn conversations into actionable sprint plans using agent-based reasoning, retrieval-augmented generation (RAG), and structured outputs.
+
+## Table of Contents
+
+- [Project Overview](#project-overview)
+- [Architecture](#architecture)
+- [Key Features](#key-features)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Running the Application](#running-the-application)
+- [API Endpoints](#api-endpoints)
+- [Data and Storage](#data-and-storage)
+- [Agents and Workflows](#agents-and-workflows)
+- [Trello Export](#trello-export)
+- [Logs](#logs)
+- [Project Status](#project-status)
+- [Contributing](#contributing)
+
+## Project Overview
+
+TaskForge AI is designed to:
+
+- Extract sprint tasks from meeting transcripts
+- Generate structured sprint plans
+- Assign tasks to team members based on skills and availability
+- Store team context in a local RAG-enabled vector database
+- Provide a UI for planning, review, and Trello export
+
+This repository is organized into separate layers for API, retrieval, agent logic, data services, and UI.
+
+## Architecture
+
+- Backend: `FastAPI` (`app/main.py`)
+- UI: `Streamlit` (`ui/app.py`)
+- Embeddings: `sentence-transformers` using `BAAI/bge-small-en`
+- Vector database: `Chroma` persisted to `chroma_data/`
+- LLM providers: `Groq` primary, `Ollama` fallback
+- Agents:
+  - `PlannerAgent` extracts tasks and builds sprint structure
+  - `AssignerAgent` assigns tasks to employees using RAG
+
+Core directories:
+
+- `app/` - FastAPI application and routing
+- `ui/` - Streamlit frontend and API client
+- `agents/` - Planner and assigner agent logic
+- `services/` - LLM, embedding, and database services
+- `rag/` - ingestion and retrieval pipeline
+- `integrations/` - Trello export integration
+- `data/` - sample team and employee data
+- `models/` - validation models for sprint and employee data
+
+## Key Features
+
+- Structured sprint planning from unstructured transcript text
+- Task grouping into sprint cycles with metadata
+- Skill-aware assignment via employee context retrieval
+- Persistent document embeddings + retrieval index
+- JSON export and Trello card export support
+- Employee CRUD endpoints for team management
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10+ (Python 3.11 recommended)
+- Git
+- A virtual environment manager (recommended)
+
+### Install dependencies
+
+From the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install fastapi uvicorn[standard] streamlit requests groq sentence-transformers chromadb
+```
+
+> If you use a different environment manager, adjust the commands for your shell.
+
+## Environment Configuration
+
+TaskForge AI loads configuration from environment variables or a `.env` file at the repository root.
+
+Create a `.env` file containing any of the following values:
+
+```text
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+GROQ_TIMEOUT=30
+OLLAMA_ENDPOINT=http://localhost:11434/api/generate
+OLLAMA_MODEL=gemma4:latest
+OLLAMA_TIMEOUT=60
+TRELLO_API_KEY=your_trello_api_key
+TRELLO_API_TOKEN=your_trello_api_token
+TRELLO_API_BASE_URL=https://api.trello.com/1
+```
+
+Notes:
+
+- `GROQ_API_KEY` enables the primary Groq provider.
+- If Groq is unavailable, the system falls back to an Ollama local endpoint.
+- Trello credentials are required only for Trello export.
+
+## Running the Application
+
+### Start the backend API
+
+From the repository root:
+
+```powershell
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### Start the Streamlit UI
+
+In a separate terminal, from the repository root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+streamlit run ui/app.py
+```
+
+### Accessing the app
+
+- Backend API: `http://localhost:8000`
+- Streamlit UI: `http://localhost:8501`
+
+## API Endpoints
+
+The backend exposes the following API endpoints:
+
+- `GET /api/health` - health check
+- `POST /api/employee` - add a single employee
+- `POST /api/employees` - bulk add employees
+- `GET /api/employees` - list all employees
+- `GET /api/employee/{employee_id}` - fetch an employee by ID
+- `PUT /api/employee/{employee_id}` - update employee data
+- `DELETE /api/employee/{employee_id}` - delete employee data
+- `POST /api/plan-sprint` - generate a sprint plan from a transcript
+- `POST /api/export-trello` - export a sprint plan to Trello
+
+### Example sprint plan request
+
+```json
+{
+  "transcript": "We need to launch the new onboarding flow, fix the login bug, and prepare the release notes for next sprint."
+}
+```
+
+## Data and Storage
+
+- `data/team.json` contains sample employee/team metadata.
+- `chroma_data/` stores the persistent Chroma vector database files.
+- `logs/` stores daily log files generated by the backend.
+
+## Agents and Workflows
+
+TaskForge AI separates responsibilities into two primary agents:
+
+- `PlannerAgent` (`agents/planner_agent.py`): extracts tasks and constructs the sprint structure from transcript text.
+- `AssignerAgent` (`agents/assigner_agent.py`): assigns tasks using retrieved employee context and RAG results.
+
+The backend orchestration flow is:
+
+1. User supplies transcript via `/api/plan-sprint`
+2. PlannerAgent creates a sprint plan
+3. AssignerAgent assigns employees to tasks
+4. Final plan is returned as structured JSON
+
+## Trello Export
+
+The Streamlit UI and backend support exporting generated sprint tasks to Trello.
+
+- Provide a Trello list ID
+- Use API key/token from `.env` or pass them in the request
+- Export creates cards for assigned tasks in the specified list
+
+## Logs
+
+Backend logs are stored in `logs/`.
+
+Each run appends log entries to a daily file named like:
+
+```text
+logs/TaskForgeAI 2026-05-13.log
+```
+
+## Project Status
+
+TaskForge AI is currently an MVP in active development.
+
+- Backend API and sprint planning flow are implemented
+- Employee ingestion and retrieval service are available
+- Streamlit frontend is present
+- Trello export integration exists, pending validation
+
+## Contributing
+
+Contributions are welcome. Suggested next steps:
+
+1. Add a `requirements.txt` file for reproducible installs
+2. Improve employee metadata validation
+3. Add automated test coverage for API endpoints and agents
+4. Validate Trello export end-to-end with a live board
