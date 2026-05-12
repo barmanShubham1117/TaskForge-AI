@@ -104,3 +104,45 @@ def list_employees() -> tuple[bool, list | str]:
     except Exception as e:
         return False, str(e)
 
+
+def export_to_trello(
+    sprint_plan: dict,
+    trello_list_id: str,
+    trello_board_id: str | None = None,
+    trello_api_key: str | None = None,
+    trello_api_token: str | None = None,
+    card_prefix: str | None = None,
+    default_due_date: str | None = None,
+) -> tuple[bool, dict | str]:
+    """
+    Export a generated sprint plan to Trello.
+    Returns (success, response_or_error_message)
+    """
+    try:
+        payload = {
+            "sprint_plan": sprint_plan,
+            "trello_list_id": trello_list_id,
+            "trello_board_id": trello_board_id,
+            "trello_api_key": trello_api_key,
+            "trello_api_token": trello_api_token,
+            "card_prefix": card_prefix,
+            "default_due_date": default_due_date,
+        }
+        response = requests.post(
+            f"{BASE_URL}/api/export-trello",
+            json=payload,
+            timeout=TIMEOUT,
+        )
+        payload = response.json()
+
+        if payload.get("success"):
+            return True, payload.get("data")
+        else:
+            return False, payload.get("error", "Failed to export sprint to Trello")
+    except requests.exceptions.ConnectionError:
+        return False, "Cannot connect to backend. Make sure API server is running at " + BASE_URL
+    except requests.exceptions.Timeout:
+        return False, "Request timed out."
+    except Exception as e:
+        return False, str(e)
+

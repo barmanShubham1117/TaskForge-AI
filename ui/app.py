@@ -91,6 +91,10 @@ st.markdown("""
 st.markdown("# 🚀 TaskForge AI - Sprint Planning")
 st.markdown("Convert meeting transcripts into structured sprint plans")
 
+if "generated_plan" not in st.session_state:
+    st.session_state["generated_plan"] = None
+    st.session_state["generated_plan_elapsed"] = 0
+
 main_col, side_col = st.columns([3, 1])
 
 def _render_employee_card_html(employee: dict) -> str:
@@ -109,6 +113,139 @@ def _render_employee_card_html(employee: dict) -> str:
             </div>
         </div>
         """
+
+
+def _render_sprint_plan_section(plan: dict):
+    elapsed = st.session_state.get("generated_plan_elapsed", 0)
+    st.markdown("---")
+    st.markdown("## ✅ Sprint Plan Generated")
+    st.info(f"⏱️ Generated in {elapsed:.2f}s")
+
+    sprints = plan.get("sprints", [])
+    if not sprints:
+        st.warning("No sprints generated.")
+    else:
+        for sprint_idx, sprint in enumerate(sprints, 1):
+            sprint_title = sprint.get('sprint_name', f'Sprint {sprint_idx}')
+            with st.expander(f"Sprint {sprint_idx}: {sprint_title}", expanded=(sprint_idx == 1)):
+                with st.container():
+                    st.markdown(
+                        f"""
+                        <div class=\"sprint-card\">
+                            <h3 style=\"color: #38bdf8; margin: 0 0 8px 0;\">
+                                📌 {sprint_title}
+                            </h3>
+                            <div style=\"color: #94a3b8; font-size: 0.9em;\">
+                                <strong>Goal:</strong> {sprint.get('goal', 'N/A')}<br>
+                                <strong>Dates:</strong> {sprint.get('start_date', 'TBD')} → {sprint.get('end_date', 'TBD')}<br>
+                                <strong>Status:</strong> {sprint.get('status', 'N/A')} | 
+                                <strong>Release:</strong> {sprint.get('release_target', 'N/A')}
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                objectives = sprint.get("objectives", [])
+                if objectives:
+                    st.markdown("**Objectives:**")
+                    for obj in objectives:
+                        st.markdown(f"- {obj}")
+
+                tasks = sprint.get("tasks", [])
+                if tasks:
+                    st.markdown("**Tasks:**")
+                    for task in tasks:
+                        priority = task.get("priority", "Medium").lower()
+                        priority_class = f"priority-{priority}"
+                        assignee = task.get("assignee") or "Unassigned"
+                        task_html = f"""
+                        <div class=\"task-row\">
+                            <div style=\"display: flex; justify-content: space-between; align-items: start;\">
+                                <div style=\"flex: 1;\">
+                                    <strong style=\"color: #e2e8f0;\">{task.get('title', 'Untitled Task')}</strong><br>
+                                    <span style=\"color: #94a3b8; font-size: 0.85em;\">{task.get('description', '')}</span>
+                                </div>
+                                <div style=\"text-align: right; margin-left: 16px;\">
+                                    <span style=\"color: #94a3b8; font-size: 0.8em;\">ID: {task.get('id', 'N/A')}</span>
+                                </div>
+                            </div>
+                            <div style=\"margin-top: 8px; display: flex; gap: 12px; font-size: 0.85em;\">
+                                <span><strong>Assignee:</strong> {assignee}</span>
+                                <span><strong>Priority:</strong> <span class=\"{priority_class}\">{task.get('priority', 'N/A')}</span></span>
+                                <span><strong>Points:</strong> {task.get('story_points', 'N/A')}</span>
+                                <span><strong>Status:</strong> {task.get('status', 'N/A')}</span>
+                            </div>
+                            <div style=\"margin-top: 6px; font-size: 0.8em; color: #94a3b8;\">
+                                <span>Tags: {', '.join(task.get('tags', [])) if task.get('tags') else 'None'}</span>
+                            </div>
+                        </div>
+                        """
+                        st.markdown(task_html, unsafe_allow_html=True)
+                else:
+                    st.info("No tasks for this sprint.")
+
+    notes = plan.get("notes")
+    if notes:
+        st.markdown("---")
+        st.markdown("**📋 Notes:**")
+        st.markdown(notes)
+
+    st.markdown("---")
+    import json
+    json_str = json.dumps(plan, indent=2)
+    st.download_button(
+        label="📥 Download as JSON",
+        data=json_str,
+        file_name="sprint_plan.json",
+        mime="application/json"
+    )
+
+    st.markdown("---")
+    st.markdown("## 📤 Trello Export")
+    with st.form("trello_export_form"):
+        trello_api_key = st.text_input(
+            "Trello API Key",
+            type="password",
+            help="Enter a Trello API key, or set TRELLO_API_KEY in the backend environment.",
+        )
+        trello_api_token = st.text_input(
+            "Trello API Token",
+            type="password",
+            help="Enter a Trello API token, or set TRELLO_API_TOKEN in the backend environment.",
+        )
+        trello_board_id = st.text_input("Trello Board ID (optional)")
+        trello_list_id = st.text_input("Trello List ID", placeholder="e.g. 5ab2c3d4e5f6...")
+        card_prefix = st.text_input("Card Name Prefix (optional)", placeholder="TaskForge -")
+        default_due_date = st.text_input("Default Due Date (optional, YYYY-MM-DD)")
+
+        export_clicked = st.form_submit_button("Export sprint to Trello")
+
+        if export_clicked:
+            if not trello_list_id.strip():
+                st.error("Trello List ID is required to export.")
+            else:
+                with st.spinner("Exporting sprint tasks to Trello..."):
+                    success, response = api_client.export_to_trello(
+                        st.session_state["generated_plan"],
+                        trello_list_id.strip(),
+                        trello_board_id=trello_board_id.strip() or None,
+                        trello_api_key=trello_api_key.strip() or None,
+                        trello_api_token=trello_api_token.strip() or None,
+                        card_prefix=card_prefix.strip() or None,
+                        default_due_date=default_due_date.strip() or None,
+                    )
+                if success:
+                    st.success(f"Export completed: {response.get('exported', 0)} cards created, {response.get('failed', 0)} failed.")
+                    cards = response.get('cards', []) or []
+                    if cards:
+                        with st.expander("View exported Trello cards"):
+                            for card in cards:
+                                card_line = f"- **{card.get('task_id')}**: [{card.get('url')}]({card.get('url')})"
+                                st.markdown(card_line)
+                else:
+                    st.error(response)
+
 
 employee_fetch_success, employee_list = api_client.list_employees()
 if not employee_fetch_success:
@@ -216,112 +353,23 @@ with main_col:
     with col1:
         generate_clicked = st.button("🚀 Generate Sprint Plan", use_container_width=True)
 
-    # Process and display results
     if generate_clicked:
         if not transcript.strip():
             st.error("Please enter a transcript first.")
         else:
             with st.spinner("Analyzing transcript and generating sprint plan..."):
                 success, result = api_client.plan_sprint(transcript)
-            
+
             if not success:
                 st.error(f"Error: {result}")
+                st.session_state["generated_plan"] = None
+                st.session_state["generated_plan_elapsed"] = 0
             else:
-                # Display the structured plan
-                st.markdown("---")
-                st.markdown("## ✅ Sprint Plan Generated")
-                
-                plan = result.get("plan", {})
-                elapsed = result.get("total_elapsed_seconds", 0)
-                
-                st.info(f"⏱️ Generated in {elapsed:.2f}s")
-                
-                # Display sprints
-                sprints = plan.get("sprints", [])
-                if not sprints:
-                    st.warning("No sprints generated.")
-                else:
-                    for sprint_idx, sprint in enumerate(sprints, 1):
-                        sprint_title = sprint.get('sprint_name', f'Sprint {sprint_idx}')
-                        with st.expander(f"Sprint {sprint_idx}: {sprint_title}", expanded=(sprint_idx == 1)):
-                            with st.container():
-                                # Sprint header
-                                st.markdown(
-                                    f"""
-                                    <div class="sprint-card">
-                                        <h3 style="color: #38bdf8; margin: 0 0 8px 0;">
-                                            📌 {sprint_title}
-                                        </h3>
-                                        <div style="color: #94a3b8; font-size: 0.9em;">
-                                            <strong>Goal:</strong> {sprint.get('goal', 'N/A')}<br>
-                                            <strong>Dates:</strong> {sprint.get('start_date', 'TBD')} → {sprint.get('end_date', 'TBD')}<br>
-                                            <strong>Status:</strong> {sprint.get('status', 'N/A')} | 
-                                            <strong>Release:</strong> {sprint.get('release_target', 'N/A')}
-                                        </div>
-                                    </div>
-                                    """,
-                                    unsafe_allow_html=True
-                                )
-                            
-                            # Objectives
-                            objectives = sprint.get("objectives", [])
-                            if objectives:
-                                st.markdown("**Objectives:**")
-                                for obj in objectives:
-                                    st.markdown(f"- {obj}")
-                            
-                            # Tasks
-                            tasks = sprint.get("tasks", [])
-                            if tasks:
-                                st.markdown("**Tasks:**")
-                                for task in tasks:
-                                    priority = task.get("priority", "Medium").lower()
-                                    priority_class = f"priority-{priority}"
-                                    assignee = task.get("assignee") or "Unassigned"
-                                    
-                                    task_html = f"""
-                                    <div class="task-row">
-                                        <div style="display: flex; justify-content: space-between; align-items: start;">
-                                            <div style="flex: 1;">
-                                                <strong style="color: #e2e8f0;">{task.get('title', 'Untitled Task')}</strong><br>
-                                                <span style="color: #94a3b8; font-size: 0.85em;">{task.get('description', '')}</span>
-                                            </div>
-                                            <div style="text-align: right; margin-left: 16px;">
-                                                <span style="color: #94a3b8; font-size: 0.8em;">ID: {task.get('id', 'N/A')}</span>
-                                            </div>
-                                        </div>
-                                        <div style="margin-top: 8px; display: flex; gap: 12px; font-size: 0.85em;">
-                                            <span><strong>Assignee:</strong> {assignee}</span>
-                                            <span><strong>Priority:</strong> <span class="{priority_class}">{task.get('priority', 'N/A')}</span></span>
-                                            <span><strong>Points:</strong> {task.get('story_points', 'N/A')}</span>
-                                            <span><strong>Status:</strong> {task.get('status', 'N/A')}</span>
-                                        </div>
-                                        <div style="margin-top: 6px; font-size: 0.8em; color: #94a3b8;">
-                                            <span>Tags: {', '.join(task.get('tags', [])) if task.get('tags') else 'None'}</span>
-                                        </div>
-                                    </div>
-                                    """
-                                    st.markdown(task_html, unsafe_allow_html=True)
-                            else:
-                                st.info("No tasks for this sprint.")
-                
-                # Display notes if present
-                notes = plan.get("notes")
-                if notes:
-                    st.markdown("---")
-                    st.markdown("**📋 Notes:**")
-                    st.markdown(notes)
-                
-                # Export section
-                st.markdown("---")
-                import json
-                json_str = json.dumps(plan, indent=2)
-                st.download_button(
-                    label="📥 Download as JSON",
-                    data=json_str,
-                    file_name="sprint_plan.json",
-                    mime="application/json"
-                )
+                st.session_state["generated_plan"] = result.get("plan", {})
+                st.session_state["generated_plan_elapsed"] = result.get("total_elapsed_seconds", 0)
+                _render_sprint_plan_section(st.session_state["generated_plan"])
+    elif st.session_state.get("generated_plan"):
+        _render_sprint_plan_section(st.session_state["generated_plan"])
 
 with side_col:
     team_html = """

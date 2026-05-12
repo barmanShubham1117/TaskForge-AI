@@ -26,12 +26,12 @@ Update this file whenever the current phase, active feature, or implementation s
 ---
 
 ## In Progress
-- Not yet.
+- Trello export integration implementation
 
 ---
 
 ## Next Up
-- UI integration with the `/api/plan-sprint` endpoint
+- Validate Trello export end-to-end with a real board/list and polish the frontend export workflow
 
 ---
 
@@ -58,3 +58,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Implemented feature spec `02_create_sprint_plan_endpoint.md`.
 - `ValueError` from the agent → HTTP 422; any other exception → HTTP 500.
 - All log lines route through `get_logger(__name__)` to `logs/TaskForgeAI <date>.log`.
+- Drafted Trello export integration feature spec `09_create_trello_export_integration.md`.

@@ -2,7 +2,7 @@ import sys
 import os
 import time
 from contextlib import asynccontextmanager
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -15,6 +15,7 @@ from pydantic import BaseModel, field_validator
 from app.config import settings
 from agents.planner_agent import PlannerAgent
 from agents.assigner_agent import AssignerAgent
+from integrations.trello_service import TrelloService
 from logger import get_logger
 from rag.ingest import IngestionPipeline
 from services.db_service import DBService
@@ -81,6 +82,30 @@ class SprintPlanRequest(BaseModel):
     def transcript_must_not_be_empty(cls, v: str) -> str:
         if not v or not v.strip():
             raise ValueError("transcript must not be empty")
+        return v.strip()
+
+
+class TrelloExportRequest(BaseModel):
+    sprint_plan: Dict[str, Any]
+    trello_list_id: str
+    trello_board_id: Optional[str] = None
+    trello_api_key: Optional[str] = None
+    trello_api_token: Optional[str] = None
+    card_prefix: Optional[str] = None
+    default_due_date: Optional[str] = None
+
+    @field_validator("sprint_plan")
+    @classmethod
+    def sprint_plan_must_be_non_empty(cls, v: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(v, dict) or not v:
+            raise ValueError("sprint_plan must be a non-empty object")
+        return v
+
+    @field_validator("trello_list_id")
+    @classmethod
+    def list_id_must_not_be_empty(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("trello_list_id must not be empty")
         return v.strip()
 
 
@@ -322,3 +347,46 @@ def plan_sprint(request: SprintPlanRequest):
     elapsed = time.time() - start_time
     logger.info("Sprint plan generated and assigned successfully in %.2fs", elapsed)
     return _ok({"plan": assigned_result["plan"], "total_elapsed_seconds": elapsed})
+
+
+@app.post("/api/export-trello")
+def export_to_trello(request: TrelloExportRequest):
+    logger.info("Received POST:/api/export-trello request.")
+
+    api_key = request.trello_api_key or settings.trello_api_key
+    api_token = request.trello_api_token or settings.trello_api_token
+    if not api_key or not api_token:
+        logger.warning("Trello credentials are missing for export.")
+        raise HTTPException(status_code=400, detail="Trello API key and token are required. Set them in the backend environment or pass them in the request.")
+
+    trello_service = TrelloService(api_key=api_key, api_token=api_token, base_url=settings.trello_api_base_url)
+
+    if request.trello_board_id:
+        try:
+            trello_service.validate_board_list(request.trello_board_id, request.trello_list_id)
+        except ValueError as exc:
+            logger.warning("Trello board/list validation failed: %s", exc)
+            raise HTTPException(status_code=400, detail=str(exc))
+
+    try:
+        export_result = trello_service.export_sprint_to_trello(
+            sprint_plan=request.sprint_plan,
+            list_id=request.trello_list_id,
+            card_prefix=request.card_prefix,
+            default_due_date=request.default_due_date,
+        )
+    except ValueError as exc:
+        logger.warning("Trello export request validation failed: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        logger.error("Unexpected error exporting sprint to Trello.", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to export sprint plan to Trello.")
+
+    if export_result.get("exported", 0) == 0 and export_result.get("failed", 0) > 0:
+        errors = export_result.get("errors", [])
+        error_details = "; ".join([f"{e.get('task_id')}: {e.get('error')}" for e in errors]) if errors else "Unknown error"
+        logger.error("All Trello card exports failed: %s", error_details)
+        raise HTTPException(status_code=500, detail=f"Unable to export any sprint tasks to Trello. Errors: {error_details}")
+
+    logger.info("Trello export completed: exported=%d failed=%d", export_result.get("exported", 0), export_result.get("failed", 0))
+    return _ok(export_result)
