@@ -1,11 +1,6 @@
 import json
-import sys
 import time
-from pathlib import Path
 from typing import Any, Dict, List
-
-# Add project root to sys.path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from logger import get_logger
 from models.sprint_model import SprintPlan, Task, validate_sprint_plan

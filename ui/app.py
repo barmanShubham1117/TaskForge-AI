@@ -1,11 +1,6 @@
 import streamlit as st
-import sys
 import csv
 import io
-from pathlib import Path
-
-# Add ui folder to path so we can import api_client
-sys.path.insert(0, str(Path(__file__).parent))
 
 import api_client
 

@@ -5,15 +5,11 @@ Provides a unified interface for ChromaDB operations with persistent storage.
 Implements singleton pattern for efficient client reuse and comprehensive CRUD operations.
 """
 
-import sys
 from pathlib import Path
 from typing import List, Optional, Dict, Any
 
 import chromadb
 from chromadb import Collection
-
-# Add project root to sys.path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from logger import get_logger
 

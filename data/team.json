@@ -1,41 +1,77 @@
 [
   {
-    "id": "1",
-    "name": "Rahul",
-    "role": "Frontend Developer",
+    "id": "emp-001",
+    "name": "Jitendra Kumar",
+    "email": "jitendra.kumar@example.com",
+    "role": "CTO",
     "skills": [
-      "React",
-      "TypeScript",
-      "Tailwind",
-      "Redux"
+      "Leadership",
+      "Strategy",
+      "AI",
+      "Full Stack Development",
+      "Project Management",
+      "System Architecture"
     ],
-    "experience": 3,
-    "availability": "High"
+    "experience": 12,
+    "availability": "Medium",
+    "additional_info": "Jitendra has a strong background in leading AI-driven projects and has experience in scaling tech teams. He is passionate about building innovative solutions and has a track record of successful product launches."
   },
   {
-    "id": "2",
-    "name": "Ankit",
-    "role": "Backend Developer",
+    "id": "emp-002",
+    "name": "Subham Barman",
+    "email": "subham.barman@example.com",
+    "role": "AI Engineer",
     "skills": [
-      "FastAPI",
       "Python",
-      "PostgreSQL",
-      "Docker"
-    ],
-    "experience": 4,
-    "availability": "Medium"
-  },
-  {
-    "id": "3",
-    "name": "Priya",
-    "role": "DevOps Engineer",
-    "skills": [
-      "AWS",
-      "CI/CD",
-      "Kubernetes",
-      "Terraform"
+      "MCP",
+      "RAG"
     ],
     "experience": 5,
-    "availability": "Low"
+    "availability": "Medium",
+    "additional_info": "Subham is an experienced AI engineer with a strong background in machine learning and natural language processing."
+  },
+  {
+    "id": "emp-003",
+    "name": "Sucharita Nag",
+    "email": "sucharita.nag@example.com",
+    "role": "DevOps Engineer",
+    "skills": [
+      "Linux",
+      "Docker",
+      "Kubernetes"
+    ],
+    "experience": 3,
+    "availability": "Low",
+    "additional_info": "Sucharita is a skilled DevOps engineer with experience in containerization and orchestration."
+  },
+  {
+    "id": "emp-004",
+    "name": "Satyarth Sinha",
+    "email": "satyarth.sinha@example.com",
+    "role": "Cybersecurity Specialist",
+    "skills": [
+      "Python",
+      "Penetration Testing",
+      "Network Security"
+    ],
+    "experience": 2,
+    "availability": "Low",
+    "additional_info": "Satyarth is a cybersecurity specialist with expertise in penetration testing and network security."
+  },
+  {
+    "id": "emp-005",
+    "name": "Riya Sharma",
+    "email": "riya.sharma@example.com",
+    "role": "UI/UX Designer",
+    "skills": [
+      "UI Design",
+      "UX Design",
+      "Figma",
+      "HTML/CSS",
+      "ReactJS"
+    ],
+    "experience": 2,
+    "availability": "Low",
+    "additional_info": "Riya is a talented UI/UX designer with a strong portfolio and experience in creating intuitive user experiences."
   }
 ]

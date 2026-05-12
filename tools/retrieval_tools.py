@@ -1,9 +1,4 @@
-import sys
-from pathlib import Path
 from typing import Any, Dict, List, Optional
-
-# Add project root to sys.path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from logger import get_logger
 from rag.retriever import RetrievalPipeline

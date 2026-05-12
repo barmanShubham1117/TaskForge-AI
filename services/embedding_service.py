@@ -5,14 +5,9 @@ Provides a reusable service for converting text into vector embeddings using Sen
 Implements lazy loading with singleton-style model sharing.
 """
 
-import sys
-from pathlib import Path
 from typing import List
 
 from sentence_transformers import SentenceTransformer
-
-# Add project root to sys.path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from logger import get_logger
 

@@ -1,12 +1,7 @@
 import json
-import sys
 import time
 from datetime import datetime
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
-
-# Add project root to sys.path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from logger import get_logger
 from models.employee_model import Employee, validate_employee
