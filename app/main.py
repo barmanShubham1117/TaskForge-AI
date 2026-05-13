@@ -358,12 +358,14 @@ def export_to_trello(request: TrelloExportRequest):
 
     trello_service = TrelloService(api_key=api_key, api_token=api_token, base_url=settings.trello_api_base_url)
 
-    if request.trello_board_id:
-        try:
+    try:
+        if request.trello_board_id:
             trello_service.validate_board_list(request.trello_board_id, request.trello_list_id)
-        except ValueError as exc:
-            logger.warning("Trello board/list validation failed: %s", exc)
-            raise HTTPException(status_code=400, detail=str(exc))
+        else:
+            trello_service.get_list(request.trello_list_id)
+    except ValueError as exc:
+        logger.warning("Trello list validation failed: %s", exc)
+        raise HTTPException(status_code=400, detail=str(exc))
 
     try:
         export_result = trello_service.export_sprint_to_trello(

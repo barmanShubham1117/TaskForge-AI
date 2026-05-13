@@ -1,5 +1,11 @@
+import logging
+import re
+
 import requests
 from typing import Any, Dict, List, Optional
+
+
+logger = logging.getLogger(__name__)
 
 
 class TrelloService:
@@ -31,8 +37,33 @@ class TrelloService:
             params=self._auth_params(),
             timeout=30,
         )
+        if response.status_code == 404:
+            raise ValueError("Trello board ID was not found.")
         response.raise_for_status()
         return response.json()
+
+    def get_list(self, list_id: str) -> Dict[str, Any]:
+        response = requests.get(
+            f"{self.base_url}/lists/{list_id}",
+            params=self._auth_params(),
+            timeout=30,
+        )
+        if response.status_code == 404:
+            raise ValueError("Trello list ID was not found.")
+        response.raise_for_status()
+        return response.json()
+
+    def _normalize_id_list(self, ids: List[str]) -> str:
+        return ",".join(str(item).strip() for item in ids if item is not None and str(item).strip())
+
+    def _is_trello_id(self, value: str) -> bool:
+        return bool(re.fullmatch(r"[0-9a-fA-F]{24}", value))
+
+    def _filter_valid_label_ids(self, labels: List[str]) -> Optional[List[str]]:
+        valid_labels = [label for label in labels if isinstance(label, str) and self._is_trello_id(label)]
+        if len(valid_labels) != len(labels):
+            logger.debug("Ignoring non-Trello label values for idLabels: %s", labels)
+        return valid_labels if valid_labels else None
 
     def validate_board_list(self, board_id: str, list_id: str) -> None:
         lists = self.get_lists(board_id)
@@ -55,18 +86,28 @@ class TrelloService:
         }
         if due:
             payload["due"] = due
+
         if labels:
-            payload["idLabels"] = labels
+            valid_labels = self._filter_valid_label_ids(labels)
+            if valid_labels:
+                payload["idLabels"] = self._normalize_id_list(valid_labels)
+
         if members:
-            payload["idMembers"] = members
+            payload["idMembers"] = self._normalize_id_list(members)
 
         response = requests.post(
             f"{self.base_url}/cards",
             params=self._auth_params(),
-            json=payload,
+            data=payload,
             timeout=30,
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as exc:
+            raise RuntimeError(
+                f"Trello card creation failed ({response.status_code}): {response.text}"
+            ) from exc
+
         return response.json()
 
     def export_sprint_to_trello(
@@ -110,13 +151,19 @@ class TrelloService:
                 description = "\n".join(line for line in description_lines if line is not None)
                 due_date = task.get("due_date") or default_due_date
 
+                task_labels = task.get("tags")
+                if isinstance(task_labels, list) and all(isinstance(label, str) for label in task_labels):
+                    trello_labels = task_labels
+                else:
+                    trello_labels = None
+
                 try:
                     card = self.create_card(
                         list_id=list_id,
                         name=card_name,
                         desc=description,
                         due=due_date,
-                        labels=task.get("tags", ['TEST']),
+                        labels=trello_labels,
                     )
                     cards.append(
                         {

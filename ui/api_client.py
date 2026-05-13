@@ -2,7 +2,7 @@ import requests
 import sys
 
 BASE_URL = "http://localhost:8000"
-TIMEOUT = 60
+TIMEOUT = 120
 
 
 def plan_sprint(transcript: str) -> tuple[bool, dict | str]:

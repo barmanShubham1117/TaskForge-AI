@@ -28,6 +28,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 - Trello export integration implementation
+- Fixed Trello export failure when arbitrary task tags were sent as Trello label IDs
 
 ---
 
