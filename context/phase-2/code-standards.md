@@ -3,7 +3,8 @@
 # General
 
 - Keep modules small, isolated, and single-purpose
-- Prefer deterministic logic over AI-driven control flow
+- Extend the existing architecture incrementally instead of restructuring aggressively
+- Prefer additive modularity over large-scale rewrites
 - Fix root causes instead of layering temporary workarounds
 - Avoid hidden orchestration behavior or implicit side effects
 - Keep planning, evaluation, validation, repair, and export systems separated
@@ -11,28 +12,41 @@
 - Prefer readability and maintainability over abstraction-heavy patterns
 - Every workflow unit should be independently testable
 - All AI-generated outputs must be validated before use
-- Prefer explicitness over "magic" architecture
+- Prefer explicitness over “magic” architecture
 - Avoid premature optimization and speculative scalability
 - Design all systems for solo-developer maintainability
 
 ---
 
-# TypeScript
+# Python Standards
 
-- TypeScript strict mode is required throughout the frontend
+- Use Python 3.11+ features consistently
+- Use type hints wherever practical
+- Prefer Pydantic models for structured contracts
+- Keep FastAPI routes thin and orchestration-focused
+- Avoid large utility/helper files
+- Use dependency injection sparingly and only where beneficial
+- Prefer explicit imports over wildcard imports
+- Keep async usage intentional and limited to I/O workflows
+- Avoid deeply nested inheritance hierarchies
+- Prefer composition and service isolation
+
+---
+
+# TypeScript Standards
+
+- TypeScript strict mode is required
 - Avoid `any` unless absolutely unavoidable
 - Prefer explicit interfaces and typed models
-- Validate all unknown external input at system boundaries
 - Shared types should live in `/types`
-- Use discriminated unions for operation payloads
+- Validate unknown external input at system boundaries
 - Keep component props explicitly typed
 - Avoid deeply nested generic abstractions
-- Prefer predictable response models over flexible dynamic structures
 - Frontend state must remain serializable
 
 ---
 
-# React + Vite
+# React + Vite Standards
 
 - Use functional React components only
 - Prefer composition over inheritance
@@ -47,52 +61,119 @@
 
 ---
 
-# Frontend Architecture
+# Backend Architecture Standards
 
-- The frontend is an interactive planning workspace, not a chatbot
-- Frontend responsibilities:
-  - rendering
-  - interaction
-  - streaming visualization
-  - conversational UI
-  - workspace updates
+The backend structure should evolve incrementally from
+the existing Phase 1 architecture.
 
-- Frontend must NOT contain:
-  - orchestration logic
-  - repair logic
-  - evaluation calculations
-  - assignment algorithms
-  - business-critical validation
+Do NOT perform unnecessary large-scale restructuring.
 
-- API calls should be isolated inside `/services`
-- Reusable logic should be isolated inside `/hooks`
-- Keep UI layers modular and independently reusable
+Existing structure:
+
+```txt
+app/
+ui/
+agents/
+services/
+rag/
+tools/
+integrations/
+models/
+data/
+logs/
+```
+
+Phase 2 extends this structure instead of replacing it.
+
+Recommended evolution:
+
+```txt
+app/
+  api/
+  orchestration/
+  validators/
+  evaluation/
+  operations/
+  reasoning/
+  streaming/
+
+ui/
+  react-app/
+
+agents/
+  planner/
+  assigner/
+  clarification/
+
+services/
+  llm/
+  embeddings/
+  trello/
+  workspace/
+  evaluation/
+  repair/
+
+rag/
+  retrieval/
+  ingestion/
+  ranking/
+
+tools/
+  retrieval_tools/
+  assignment_tools/
+  validation_tools/
+
+integrations/
+  trello/
+
+models/
+  api/
+  workspace/
+  evaluation/
+  operations/
+  sprint/
+```
+
+Avoid unnecessary architectural churn.
 
 ---
 
-# Styling
+# Frontend Architecture Standards
+
+The frontend is an interactive planning workspace,
+not a chatbot interface.
+
+Frontend responsibilities:
+- rendering
+- interaction
+- streaming visualization
+- conversational UI
+- workspace updates
+
+Frontend must NOT contain:
+- orchestration logic
+- repair logic
+- evaluation calculations
+- assignment algorithms
+- business-critical validation
+
+API calls should be isolated inside `/services`.
+
+Reusable UI logic should be isolated inside `/hooks`.
+
+---
+
+# Styling Standards
 
 - Use TailwindCSS utility-first styling
 - Avoid inline styles unless dynamically required
+- Use semantic color tokens
+- Avoid hardcoded hex values
 - Use consistent spacing and typography scales
-- Avoid hardcoded magic values
-- Use semantic color tokens where possible
-- Prefer responsive layouts from the beginning
-- Keep animation subtle and performance-friendly
 - Prioritize clarity over visual complexity
 - Maintain consistent border radius and shadow scales
+- Keep animation subtle and performance-friendly
 - Avoid excessive animation libraries
-
----
-
-# Streaming UI Rules
-
-- Streaming updates should be progressive and lightweight
-- Stream only meaningful workflow progress updates
-- Avoid excessive rerenders during streaming
-- Use optimistic UI updates cautiously
-- Keep reasoning visibility readable and structured
-- Avoid exposing raw chain-of-thought content
 
 ---
 
@@ -106,7 +187,7 @@
 - Return predictable response structures
 - Avoid hidden mutations inside routes
 - Keep streaming routes isolated from standard request-response routes
-- API routes should never directly call retrieval or repair logic without orchestration
+- API routes should not directly call repair or retrieval logic without orchestration
 
 ---
 
@@ -126,37 +207,45 @@ Recommended pattern:
 }
 ```
 
-Avoid inconsistent response contracts across routes.
+Avoid inconsistent response contracts.
 
 ---
 
 # Orchestration Standards
 
-- Central orchestration must control all workflow execution
-- The following workflows must remain isolated:
-  - generate_plan()
-  - evaluate_plan()
-  - validate_plan()
-  - repair_plan()
-  - edit_plan()
-  - export_plan()
+Central orchestration controls workflow execution.
 
-- Avoid chaining hidden side effects across workflows
-- Workflow execution should remain traceable and observable
-- Prefer explicit pipeline progression over dynamic autonomous routing
+The following workflows must remain isolated:
+
+- generate_plan()
+- evaluate_plan()
+- validate_plan()
+- repair_plan()
+- edit_plan()
+- export_plan()
+
+Avoid:
+- hidden side effects
+- implicit regeneration
+- uncontrolled workflow chaining
+
+Workflow execution should remain:
+- observable
+- debuggable
+- deterministic
 
 ---
 
 # Workspace State Rules
 
-- Workspace state is the single source of truth
-- All mutations must occur through controlled operations
-- Avoid duplicated or mirrored state systems
-- Keep state serializable and predictable
-- Persist only necessary planning state
-- Operation history must remain append-only
-- Avoid mutating nested structures directly
-- Prefer immutable update patterns
+Workspace state is the single source of truth.
+
+All mutations must occur through controlled operations.
+
+Avoid:
+- duplicated state systems
+- parallel workspace models
+- uncontrolled direct mutations
 
 Recommended structure:
 
@@ -172,16 +261,13 @@ Recommended structure:
 }
 ```
 
+Operation history should remain append-only.
+
 ---
 
 # Conversational Editing Standards
 
-- Conversational requests must resolve into structured operations
-- Avoid unrestricted natural-language plan rewriting
-- All operations must be validated before execution
-- Supported operations should remain explicit and enumerable
-- Operation execution should remain deterministic
-- Regeneration should remain localized whenever possible
+Conversational requests must resolve into structured operations.
 
 Examples:
 - MOVE_TASK
@@ -189,6 +275,15 @@ Examples:
 - SPLIT_TASK
 - CHANGE_PRIORITY
 - REGENERATE_SPRINT
+
+Avoid unrestricted natural-language rewriting.
+
+Operation execution should remain:
+- deterministic
+- observable
+- localized
+
+Selective regeneration is preferred over full regeneration.
 
 ---
 
@@ -223,7 +318,7 @@ Repair systems must:
 - remain deterministic
 - remain localized
 
-Prefer:
+Preferred:
 - reranking
 - rebalance operations
 - selective regeneration
@@ -238,12 +333,15 @@ Avoid:
 
 # RAG & Retrieval Standards
 
-- Keep retrieval architecture local-first
-- ChromaDB remains the default vector store
-- Use lightweight semantic retrieval only
-- Prefer metadata filtering over complex reranking
-- Chunk employee profiles consistently
-- Keep retrieval explainable and debuggable
+Keep retrieval architecture lightweight.
+
+Allowed:
+- semantic retrieval
+- metadata filtering
+- skill overlap matching
+- local vector search
+
+ChromaDB remains the default vector store.
 
 Avoid:
 - graph RAG
@@ -258,22 +356,39 @@ Avoid:
 
 - All LLM outputs must be validated before use
 - Prefer structured JSON outputs
-- Prompts should remain modular and versionable
+- Prompts should remain modular and reusable
 - Avoid prompt duplication across services
 - Keep prompts deterministic where possible
-- Avoid deeply nested AI orchestration chains
-- Minimize token usage wherever possible
-- Use AI primarily for:
-  - planning
-  - interpretation
-  - reasoning summaries
-  - conversational interaction
+- Minimize token usage wherever practical
 
-Do not use AI for:
+Use AI primarily for:
+- planning
+- interpretation
+- reasoning summaries
+- conversational interaction
+
+Do NOT use AI for:
 - deterministic scoring
 - validation
 - balancing
 - infrastructure orchestration
+
+---
+
+# Streaming Standards
+
+Streaming should be used for:
+- reasoning visibility
+- export progress
+- evaluation updates
+- workflow progression
+
+Streaming should improve:
+- perceived responsiveness
+- transparency
+- and AI visibility
+
+Avoid unnecessary real-time complexity.
 
 ---
 
@@ -282,17 +397,18 @@ Do not use AI for:
 - Log workflow stages clearly
 - Keep logs structured and readable
 - Avoid excessive verbose logging in production
-- Log:
-  - orchestration stages
-  - repair triggers
-  - evaluation outcomes
-  - export operations
-  - streaming failures
 
-Do not log:
-- sensitive credentials
-- raw secrets
-- large transcript payloads unnecessarily
+Log:
+- orchestration stages
+- repair triggers
+- evaluation outcomes
+- export operations
+- streaming failures
+
+Do NOT log:
+- secrets
+- credentials
+- large raw transcript payloads unnecessarily
 
 ---
 
@@ -310,7 +426,7 @@ Do not log:
 
 # Performance Standards
 
-- Optimize for responsiveness over raw throughput
+- Optimize for responsiveness over throughput
 - Prefer incremental updates over full recomputation
 - Use selective regeneration whenever possible
 - Avoid unnecessary LLM calls
@@ -322,134 +438,110 @@ Do not log:
 
 # File Organization
 
-## `/frontend`
+## `app/`
 
 Contains:
-- React UI
+- FastAPI app
+- orchestration
+- evaluation
+- validators
+- operations
+- streaming workflows
+- reasoning systems
+
+---
+
+## `ui/`
+
+Contains:
+- React frontend
 - workspace rendering
 - interaction layers
-- hooks
-- frontend services
 - streaming UI
+- conversational interfaces
 
 ---
 
-## `/backend/api`
+## `agents/`
 
 Contains:
-- FastAPI routes
-- request handlers
-- response contracts
-- streaming endpoints
+- planner workflows
+- assigner workflows
+- clarification workflows
+
+Avoid adding excessive agent types.
 
 ---
 
-## `/backend/orchestrator`
-
-Contains:
-- centralized workflow orchestration
-- pipeline coordination
-- workflow execution management
-
----
-
-## `/backend/planner`
-
-Contains:
-- sprint generation logic
-- planning prompts
-- task decomposition workflows
-
----
-
-## `/backend/assigner`
-
-Contains:
-- employee assignment logic
-- candidate ranking
-- workload-aware allocation
-
----
-
-## `/backend/evaluation`
-
-Contains:
-- confidence scoring
-- retrieval quality checks
-- workload analysis
-- sprint balance evaluation
-
----
-
-## `/backend/validators`
-
-Contains:
-- dependency validation
-- warning generation
-- planning consistency checks
-
----
-
-## `/backend/operations`
-
-Contains:
-- conversational operation handlers
-- workspace mutations
-- regeneration triggers
-
----
-
-## `/backend/reasoning`
-
-Contains:
-- reasoning summaries
-- streaming workflow updates
-- assignment explanations
-
----
-
-## `/backend/exporters`
-
-Contains:
-- Trello export logic
-- export transformation pipelines
-
----
-
-## `/backend/retrieval`
-
-Contains:
-- ChromaDB interaction
-- embedding workflows
-- semantic retrieval logic
-
----
-
-## `/backend/models`
-
-Contains:
-- Pydantic schemas
-- typed workflow models
-- request and response models
-
----
-
-## `/backend/services`
+## `services/`
 
 Contains:
 - reusable infrastructure services
 - LLM wrappers
-- embedding services
-- external integrations
+- embeddings
+- workspace services
+- evaluation services
+- repair services
 
 ---
 
-## `/backend/utils`
+## `rag/`
 
 Contains:
-- small reusable utility helpers only
+- retrieval logic
+- ingestion workflows
+- ranking logic
 
-Avoid placing business logic here.
+Keep retrieval lightweight.
+
+---
+
+## `tools/`
+
+Contains:
+- reusable helper tools
+- validation tools
+- retrieval tools
+- assignment tools
+
+Avoid placing orchestration logic here.
+
+---
+
+## `integrations/`
+
+Contains:
+- Trello integration
+- future optional external integrations
+
+---
+
+## `models/`
+
+Contains:
+- Pydantic schemas
+- workspace models
+- evaluation models
+- operation models
+- sprint models
+
+---
+
+## `data/`
+
+Contains:
+- seed employee data
+- local development data
+- optional ingestion assets
+
+---
+
+## `logs/`
+
+Contains:
+- structured runtime logs
+- workflow execution logs
+- export logs
 
 ---
 
@@ -475,7 +567,8 @@ Do not modify unless explicitly required:
 6. Warnings remain synchronized
 7. Streaming behavior still works
 8. TypeScript strict mode passes
-9. `npm run build` passes
+9. Backend validation still passes
 10. Docker setup still functions correctly
 11. Existing APIs remain backward compatible where required
 12. No uncontrolled orchestration side effects were introduced
+13. The architecture remains maintainable for solo development

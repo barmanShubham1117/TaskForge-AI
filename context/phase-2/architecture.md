@@ -136,21 +136,56 @@ The FastAPI backend handles:
 # Recommended Backend Structure
 
 ```txt
-/backend
-  /api
-  /orchestrator
-  /planner
-  /assigner
-  /retrieval
-  /evaluation
-  /validators
-  /operations
-  /reasoning
-  /exporters
-  /voice
-  /models
-  /services
-  /utils
+app/
+  api/
+  orchestration/
+  validators/
+  evaluation/
+  operations/
+  reasoning/
+  streaming/
+  config.py
+  main.py
+
+ui/
+  react-app/
+
+agents/
+  planner/
+  assigner/
+  clarification/
+
+services/
+  llm/
+  embeddings/
+  trello/
+  workspace/
+  evaluation/
+  repair/
+
+rag/
+  retrieval/
+  ingestion/
+  ranking/
+
+tools/
+  retrieval_tools/
+  assignment_tools/
+  validation_tools/
+
+integrations/
+  trello/
+
+models/
+  api/
+  workspace/
+  evaluation/
+  operations/
+  sprint/
+
+data/
+logs/
+chroma_data/
 ```
 
 ---
@@ -158,19 +193,20 @@ The FastAPI backend handles:
 # Recommended Frontend Structure
 
 ```txt
-/frontend
-  /components
-  /layouts
-  /panels
-  /workspace
-  /reasoning
-  /evaluation
-  /warnings
-  /operations
-  /voice
-  /services
-  /hooks
-  /types
+/ui
+  /react-app
+    /components
+    /layouts
+    /panels
+    /workspace
+    /reasoning
+    /evaluation
+    /warnings
+    /operations
+    /voice
+    /services
+    /hooks
+    /types
 ```
 
 ---
