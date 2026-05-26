@@ -11,7 +11,7 @@ from typing import Any
 from groq import Groq
 import requests
 
-from logger import get_logger
+from utils.logger import get_logger
 
 
 class LLMService:

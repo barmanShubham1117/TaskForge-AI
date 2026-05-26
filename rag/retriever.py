@@ -1,7 +1,7 @@
 import time
 from typing import Any, Dict, List, Optional
 
-from logger import get_logger
+from utils.logger import get_logger
 from services.db_service import DBService
 from services.embedding_service import EmbeddingService
 

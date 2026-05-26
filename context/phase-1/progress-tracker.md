@@ -52,7 +52,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Session Notes
 
 - Added FastAPI lifespan startup warmup so `EmbeddingService` loads the BGE embedding model before serving requests; embedding loading now prefers the local model cache before downloading.
-- Started feature spec `08_create_backend_endpoints.md`; `context/architecture-context.md` was referenced by instructions but the available architecture file is `context/architecture.md`.
+- Started feature spec `08_create_backend_endpoints.md`; the current architecture reference is `context/phase-1/architecture.md`.
 - Implemented feature spec `08_create_backend_endpoints.md`.
 - `GET /api/health` returns the standard response envelope with `{ "status": "ok" }`.
 - Added employee CRUD endpoints under `/api/employees` and `/api/employees/bulk`.

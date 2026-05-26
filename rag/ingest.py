@@ -3,7 +3,7 @@ import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 
-from logger import get_logger
+from utils.logger import get_logger
 from models.employee_model import Employee, validate_employee
 from services.db_service import DBService
 from services.embedding_service import EmbeddingService

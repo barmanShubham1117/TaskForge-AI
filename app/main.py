@@ -13,7 +13,7 @@ from app.config import settings
 from agents.planner_agent import PlannerAgent
 from agents.assigner_agent import AssignerAgent
 from integrations.trello_service import TrelloService
-from logger import get_logger
+from utils.logger import get_logger
 from rag.ingest import IngestionPipeline
 from services.db_service import DBService
 from services.embedding_service import EmbeddingService

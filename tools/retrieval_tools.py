@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from logger import get_logger
+from utils.logger import get_logger
 from rag.retriever import RetrievalPipeline
 
 logger = get_logger(__name__)

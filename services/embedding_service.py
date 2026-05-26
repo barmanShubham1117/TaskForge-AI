@@ -9,7 +9,7 @@ from typing import List
 
 from sentence_transformers import SentenceTransformer
 
-from logger import get_logger
+from utils.logger import get_logger
 
 logger = get_logger(__name__)
 

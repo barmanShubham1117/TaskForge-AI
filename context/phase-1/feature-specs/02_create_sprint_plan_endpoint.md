@@ -4,11 +4,11 @@
 
 Read the following files before starting:
 - `AGENTS.md` → lists all context files to read first
-- `context/project-overview.md`
-- `context/architecture.md`
-- `context/code-standards.md`
-- `context/ai-workflow-rules.md`
-- `context/progress-tracker.md`
+- `context/phase-1/project-overview.md`
+- `context/phase-1/architecture.md`
+- `context/phase-1/code-standards.md`
+- `context/phase-1/ai-workflow-rules.md`
+- `context/phase-1/progress-tracker.md`
 
 ---
 

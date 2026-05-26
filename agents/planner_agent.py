@@ -2,7 +2,7 @@
 import time
 from typing import Any, Dict
 
-from logger import get_logger
+from utils.logger import get_logger
 from services.llm_service import LLMService
 from models.sprint_model import SPRINT_PLAN_JSON_SCHEMA, SprintPlan, validate_sprint_plan
 
