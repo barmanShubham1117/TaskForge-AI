@@ -1,40 +1,48 @@
-# Progress Tracker
-Update this file whenever the current phase, active feature, or implementation state changes.
-
 ## Current Phase
 - In Progress
 
 ## Current Goal
-- N/A
+- Implement Architecture Foundation & Contract Definition (Phase 2 Task 1)
 
 ---
 
 ## Completed
-- N/A
+- WorkspaceState dataclasses created under `models/workspace/`
+- API models created under `models/api/`
+- Streaming event model created under `models/streaming/`
+- TypeScript types generated into `ui/react-app/src/types/` (automated via `tools/generate_ts_types.py`)
+- API client interfaces added to `ui/react-app/src/services/`
+- Mock data added to `ui/react-app/src/mocks/`
+- API contract documentation added to `docs/api-contracts.md`
 
 ---
 
 ## In Progress
-- N/A
+- None
 
 ---
 
 ## Next Up
-- N/A
+- Begin feature implementations that consume these contracts (planner, assigner, retrieval)
 
 ---
 
 ## Open Questions
-- N/A
+- None
 
 ---
 
 ## Architecture Decisions
 
-- N/A
+- WorkspaceState is the single source of truth for Phase 2 (per spec).
 
 ---
 
 ## Session Notes
 
+- Implemented dataclass models and generated TypeScript types on 2026-05-30.
+- No business logic was added; this change is contract-only.
+## Session Notes
+
 - N/A
+

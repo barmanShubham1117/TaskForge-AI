@@ -1,0 +1,4 @@
+[
+  {"warning_id":"w-1","code":"MISSING_ASSIGNEE","severity":"WARNING","message":"Task T-8 has no assignee","affected_entities":["T-8"]},
+  {"warning_id":"w-2","code":"OVERALLOCATED","severity":"INFO","message":"Alice has more than expected story points","affected_entities":["alice"]}
+]
