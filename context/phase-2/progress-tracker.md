@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Planner Agent backend artifacts before orchestration integration
+- Implement Retriever Layer backend artifacts before assignment/orchestration integration
 
 ---
 
@@ -33,18 +33,26 @@
 - Planner and Clarification backend suites verified with pytest
 - Planner Agent unit test coverage documented in `docs/testing/planner-agent-unit-tests.md`
 - Planner legacy API/Assigner compatibility path preserved for `plan_from_transcript`
+- Retriever Layer backend models added in `models/retrieval.py`
+- Retriever query builder, Chroma wrapper, result formatter, and batch pipeline added under `rag/retrieval/`
+- Deterministic candidate ranker added under `rag/ranking/`
+- Retriever Layer logging added through `utils/logger.py`
+- Retriever Layer unit test coverage added under `tests/retrieval/`
+- Retriever Layer unit test coverage documented in `docs/testing/retriever-layer-unit-tests.md`
+- Retriever, Planner, and Clarification backend suites verified with pytest
 
 ---
 
 ## In Progress
-- Planner orchestration integration remains intentionally deferred
+- Planner and Retriever orchestration integration remain intentionally deferred
 
 ---
 
 ## Next Up
 - Wire clarification artifacts into Phase 2 orchestration when the endpoint/workspace integration task begins
 - Wire planner output into Phase 2 orchestration when the endpoint/workspace integration task begins
-- Begin feature implementations that consume these contracts (assigner, retrieval)
+- Wire retriever output into the future assigner/orchestration workflow when that task begins
+- Begin feature implementations that consume these contracts (assigner)
 
 ---
 
@@ -72,4 +80,9 @@
 - Verified full pytest suite passes on 2026-06-01: 26 passed.
 - Added Planner Agent unit test documentation on 2026-06-02.
 - Reviewed staged Planner Agent changes on 2026-06-02, preserved legacy `plan_from_transcript` compatibility, covered LLM JSON parse retry behavior, and verified full pytest suite passes: 30 passed.
+- Implemented Task 6 Retriever Layer backend artifacts on 2026-06-02.
+- Added deterministic task query construction, Chroma employee retrieval wrapper, skill overlap ranking, result formatting, batch failure isolation, and service-level logging.
+- Verified retrieval suite passes on 2026-06-02: 25 passed.
+- Verified full pytest suite passes on 2026-06-02: 55 passed.
+- Added Retriever Layer unit test documentation on 2026-06-02.
 
