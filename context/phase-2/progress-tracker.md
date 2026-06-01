@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Architecture Foundation & Contract Definition (Phase 2 Task 1)
+- Implement Clarification Engine frontend and workflow before sprint planning
 
 ---
 
@@ -15,14 +15,14 @@
 - Mock data added to `ui/react-app/src/mocks/`
 - API contract documentation added to `docs/api-contracts.md`
 - Workspace UI foundation built in `ui/react-app/src/layouts/` and `ui/react-app/src/panels/workspace/`
-- Workspace UI components created in `ui/react-app/src/components/`
+- Clarification Engine frontend built in `ui/react-app/src/components/clarification/`
 - Mock frontend workspace successfully renders from mock data only
 - ChatGPT-inspired dark theme applied to the React app
 
 ---
 
 ## In Progress
-- None
+- Clarification workflow and readiness transition
 
 ---
 
