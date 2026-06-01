@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from .clarification import ClarificationArtifact
+
 
 @dataclass
 class WorkspaceMetadata:
@@ -9,3 +11,4 @@ class WorkspaceMetadata:
     owner: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
+    clarification: Optional[ClarificationArtifact] = None
