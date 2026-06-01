@@ -3,7 +3,7 @@ import time
 from typing import Any, Dict, List
 
 from utils.logger import get_logger
-from models.sprint_model import SprintPlan, Task, validate_sprint_plan
+from models.sprint_model import LegacySprintPlan, Task, validate_sprint_plan
 from services.llm_service import LLMService
 from tools.retrieval_tools import RetrievalTools
 
@@ -155,7 +155,7 @@ class AssignerAgent:
 
     def _validate_and_merge_assignments(
         self,
-        sprint_plan: SprintPlan,
+        sprint_plan: LegacySprintPlan,
         assignments: Dict[str, str],
         candidates_map: Dict[str, List[Dict[str, Any]]]
     ) -> Dict[str, Any]:

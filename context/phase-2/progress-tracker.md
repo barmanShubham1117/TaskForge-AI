@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Clarification Engine backend artifacts before orchestration integration
+- Implement Planner Agent backend artifacts before orchestration integration
 
 ---
 
@@ -26,17 +26,25 @@
 - Pytest unit tests added for Clarification Engine backend scenarios
 - Clarification Engine unit test coverage documented in `docs/testing/clarification-engine-unit-tests.md`
 - Active Python environment prepared with pytest for backend test execution
+- Planner Agent backend models added in `models/sprint_model.py`
+- Planner Service added in `services/planner_service.py` with deterministic schema validation and one retry on schema failure
+- Planner Agent prompt contract added in `agents/planner_agent.py`
+- Planner backend pytest coverage added under `tests/planner/`
+- Planner and Clarification backend suites verified with pytest
+- Planner Agent unit test coverage documented in `docs/testing/planner-agent-unit-tests.md`
+- Planner legacy API/Assigner compatibility path preserved for `plan_from_transcript`
 
 ---
 
 ## In Progress
-- Clarification orchestration integration remains intentionally deferred
+- Planner orchestration integration remains intentionally deferred
 
 ---
 
 ## Next Up
 - Wire clarification artifacts into Phase 2 orchestration when the endpoint/workspace integration task begins
-- Begin feature implementations that consume these contracts (planner, assigner, retrieval)
+- Wire planner output into Phase 2 orchestration when the endpoint/workspace integration task begins
+- Begin feature implementations that consume these contracts (assigner, retrieval)
 
 ---
 
@@ -59,4 +67,9 @@
 - Verified deterministic gap/question behavior and safe clarification fallback behavior.
 - Added Clarification Engine pytest coverage and unit test documentation on 2026-06-01.
 - Installed pytest in the active Python environment and verified `tests/clarification` passes on 2026-06-01.
+- Implemented Task 5 Planner Agent backend artifacts on 2026-06-01.
+- Added planner schema, prompt contract, validation service, one-retry schema handling, and unit tests on 2026-06-01.
+- Verified full pytest suite passes on 2026-06-01: 26 passed.
+- Added Planner Agent unit test documentation on 2026-06-02.
+- Reviewed staged Planner Agent changes on 2026-06-02, preserved legacy `plan_from_transcript` compatibility, covered LLM JSON parse retry behavior, and verified full pytest suite passes: 30 passed.
 
