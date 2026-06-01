@@ -22,6 +22,7 @@ CLASS_NAMES = [
     "Warning",
     "ReasoningEvent",
     "Operation",
+    "WorkspaceMetadata",
     "RepairAction",
 ]
 
@@ -57,10 +58,35 @@ def type_to_ts(tp):
     return "any"
 
 
+def extract_custom_types(tp):
+    origin = get_origin(tp)
+    args = get_args(tp)
+    if origin is list or origin is typing.List:
+        return extract_custom_types(args[0]) if args else set()
+    if origin is dict or origin is typing.Dict:
+        return set()
+    if origin is typing.Union:
+        return set().union(*(extract_custom_types(a) for a in args if a is not type(None)))
+    if tp in PY_TO_TS:
+        return set()
+    if hasattr(tp, "__name__"):
+        return {tp.__name__}
+    return set()
+
+
 def render_interface(cls):
     if not is_dataclass(cls):
         raise TypeError(f"{cls} is not a dataclass")
-    lines = [f"export interface {cls.__name__} {{"]
+    imports = set()
+    lines = []
+    for f in fields(cls):
+        imports.update(extract_custom_types(f.type))
+    imports.discard(cls.__name__)
+    if imports:
+        for import_name in sorted(imports):
+            lines.append(f"import type {{ {import_name} }} from './{import_name}'")
+        lines.append("")
+    lines.append(f"export interface {cls.__name__} {{")
     for f in fields(cls):
         ts_type = type_to_ts(f.type)
         lines.append(f"  {f.name}: {ts_type};")

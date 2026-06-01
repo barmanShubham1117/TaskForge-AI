@@ -1,3 +1,5 @@
+import type { Task } from './Task'
+
 export interface Sprint {
   sprint_id: string;
   title: string;

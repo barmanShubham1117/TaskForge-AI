@@ -14,6 +14,10 @@
 - API client interfaces added to `ui/react-app/src/services/`
 - Mock data added to `ui/react-app/src/mocks/`
 - API contract documentation added to `docs/api-contracts.md`
+- Workspace UI foundation built in `ui/react-app/src/layouts/` and `ui/react-app/src/panels/workspace/`
+- Workspace UI components created in `ui/react-app/src/components/`
+- Mock frontend workspace successfully renders from mock data only
+- ChatGPT-inspired dark theme applied to the React app
 
 ---
 
