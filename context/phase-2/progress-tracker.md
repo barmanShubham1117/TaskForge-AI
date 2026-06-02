@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Workspace Persistence Infrastructure (SQLite)
+- Workspace Persistence Integration completed; controlled repair workflow remains intentionally deferred
 
 ---
 
@@ -80,6 +80,12 @@
 - SQLite repository unit and service compatibility coverage added under `tests/workspace/`
 - JSON workspace storage retained unchanged as fallback
 - Full backend pytest suite verified after SQLite persistence swap
+- Workspace Persistence Integration completed for the live planning workflow
+- Planner pipeline persistence failures now return `WORKSPACE_PERSISTENCE_FAILED`
+- Workspace retrieval corruption is now handled as structured `WORKSPACE_CORRUPTED`
+- FastAPI startup now probes SQLite workspace database availability
+- Workspace persistence integration coverage added under `tests/workspace/`
+- Full backend pytest suite verified after persistence integration
 
 ---
 
@@ -158,4 +164,12 @@
 - Verified workspace suite passes on 2026-06-02: 53 passed.
 - Verified orchestration suite passes on 2026-06-02: 20 passed.
 - Verified full backend pytest suite passes on 2026-06-02: 209 passed.
+- Implemented Task 13 Workspace Persistence Integration on 2026-06-03.
+- Added explicit persistence-stage handling in `PlannerPipelineOrchestrator.run` so `WorkspacePersistenceError` becomes `PipelineStageError(code="WORKSPACE_PERSISTENCE_FAILED")`.
+- Added structured corrupted-workspace handling in `GET /api/workspace/{workspace_id}` with `code="WORKSPACE_CORRUPTED"`.
+- Added FastAPI lifespan SQLite workspace database probe so startup fails fast when persistence is unavailable.
+- Added integration coverage for save/retrieve, repository reconstruction, independent workspace retrieval, missing workspace lookup, corrupted row loading, schema mismatch loading, persistence-stage failure, and startup probe behavior.
+- Verified workspace suite passes on 2026-06-03: 63 passed.
+- Verified orchestration suite passes on 2026-06-03: 20 passed.
+- Verified full backend pytest suite passes on 2026-06-03: 219 passed.
 

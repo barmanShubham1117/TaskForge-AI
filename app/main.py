@@ -15,6 +15,8 @@ from utils.logger import get_logger
 from rag.ingest import IngestionPipeline
 from services.db_service import DBService
 from services.embedding_service import EmbeddingService
+from services.workspace.repository import WorkspacePersistenceError
+from services.workspace.sqlite_repository import SqliteWorkspaceRepository
 from models.employee_model import validate_employee as validate_employee_model
 
 logger = get_logger(__name__)
@@ -25,6 +27,16 @@ async def lifespan(app: FastAPI):
     logger.info("Loading embedding model during API startup.")
     EmbeddingService().embed("TaskForge AI embedding model startup warmup")
     logger.info("Embedding model loaded successfully during API startup.")
+    logger.info("Probing workspace database during API startup.")
+    try:
+        SqliteWorkspaceRepository()
+        logger.info("Workspace database probe passed during API startup.")
+    except WorkspacePersistenceError as error:
+        logger.critical(
+            "Workspace database probe failed during API startup: %s",
+            error,
+        )
+        raise
     yield
 
 

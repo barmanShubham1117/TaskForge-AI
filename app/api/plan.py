@@ -14,6 +14,7 @@ from models.api.api_models import (
     GetWorkspaceResponse,
 )
 from services.llm_service import LLMService
+from services.workspace.repository import WorkspacePersistenceError
 from services.workspace.retrieval_service import WorkspaceRetrievalService
 from services.workspace.sqlite_repository import SqliteWorkspaceRepository
 from services.workspace.storage_service import WorkspaceStorageService
@@ -63,9 +64,25 @@ async def generate_plan(request: GeneratePlanRequest):
 
 
 @router.get("/workspace/{workspace_id}", response_model=GetWorkspaceResponse)
-async def get_workspace(workspace_id: str) -> GetWorkspaceResponse:
+async def get_workspace(workspace_id: str) -> GetWorkspaceResponse | JSONResponse:
     retrieval = WorkspaceRetrievalService(repository=SqliteWorkspaceRepository())
-    workspace = retrieval.get_workspace(workspace_id)
+    try:
+        workspace = retrieval.get_workspace(workspace_id)
+    except WorkspacePersistenceError as error:
+        logger.error(
+            "Workspace record corrupted - workspace_id=%s error=%s",
+            workspace_id,
+            error,
+            exc_info=True,
+        )
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": "WorkspaceCorrupted",
+                "message": "Workspace record exists but could not be loaded.",
+                "code": "WORKSPACE_CORRUPTED",
+            },
+        )
     if workspace is None:
         raise HTTPException(status_code=404, detail="Workspace not found")
     return GetWorkspaceResponse(workspace=workspace)

@@ -18,6 +18,7 @@ from models.workspace.workspace_state_schema import (
 )
 from services.workspace.json_storage import JsonWorkspaceStorage
 from services.workspace.retrieval_service import WorkspaceRetrievalService
+from services.workspace.sqlite_repository import SqliteWorkspaceRepository
 from services.workspace.storage_service import WorkspaceStorageService
 
 
@@ -130,3 +131,22 @@ def storage_service(json_storage: JsonWorkspaceStorage) -> WorkspaceStorageServi
 @pytest.fixture
 def retrieval_service(json_storage: JsonWorkspaceStorage) -> WorkspaceRetrievalService:
     return WorkspaceRetrievalService(repository=json_storage)
+
+
+@pytest.fixture
+def sqlite_repo(tmp_path: Path) -> SqliteWorkspaceRepository:
+    return SqliteWorkspaceRepository(db_path=tmp_path / "workspaces.db")
+
+
+@pytest.fixture
+def integration_storage_service(
+    sqlite_repo: SqliteWorkspaceRepository,
+) -> WorkspaceStorageService:
+    return WorkspaceStorageService(repository=sqlite_repo)
+
+
+@pytest.fixture
+def integration_retrieval_service(
+    sqlite_repo: SqliteWorkspaceRepository,
+) -> WorkspaceRetrievalService:
+    return WorkspaceRetrievalService(repository=sqlite_repo)

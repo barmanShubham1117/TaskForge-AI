@@ -23,10 +23,19 @@ from models.workspace.workspace_state_schema import ReasoningEventSchema, Worksp
 from rag.retrieval.retrieval_pipeline import TaskRetrieverPipeline
 from services.evaluation.evaluation_service import EvaluationService
 from services.validation.validation_engine import ValidationEngine
+from services.workspace.repository import WorkspacePersistenceError
 from services.workspace.storage_service import WorkspaceStorageService
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+PIPELINE_ERROR_CODES = {
+    "PLANNER_OUTPUT_EMPTY": "No tasks or sprints returned.",
+    "RETRIEVAL_TOTAL_FAILURE": "Employee retrieval failed for all tasks.",
+    "ASSIGNMENT_COUNT_MISMATCH": "Assignment count does not match task count.",
+    "WORKSPACE_PERSISTENCE_FAILED": "Workspace persistence failed.",
+    "PIPELINE_UNEXPECTED_ERROR": "Uncaught exception from a pipeline module.",
+}
 
 
 class PipelineError(Exception):
@@ -215,7 +224,20 @@ class PlannerPipelineOrchestrator:
             self._log_stage_complete(stage, workspace_id)
 
             stage = "persistence"
-            self.storage_service.save_workspace(workspace)
+            try:
+                self.storage_service.save_workspace(workspace)
+            except WorkspacePersistenceError as error:
+                logger.error(
+                    "Workspace persistence failed - workspace_id=%s error=%s",
+                    workspace_id,
+                    error,
+                    exc_info=True,
+                )
+                raise PipelineStageError(
+                    stage="persistence",
+                    code="WORKSPACE_PERSISTENCE_FAILED",
+                    detail="Workspace was generated but could not be persisted.",
+                ) from error
             logger.info("Workspace persisted - workspace_id=%s", workspace_id)
             logger.info("Pipeline complete - workspace_id=%s", workspace_id)
             return workspace
