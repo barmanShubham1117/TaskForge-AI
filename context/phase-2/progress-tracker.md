@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Retriever Layer backend artifacts before assignment/orchestration integration
+- Implement Assigner Agent backend artifacts before assignment/orchestration integration
 
 ---
 
@@ -40,11 +40,17 @@
 - Retriever Layer unit test coverage added under `tests/retrieval/`
 - Retriever Layer unit test coverage documented in `docs/testing/retriever-layer-unit-tests.md`
 - Retriever, Planner, and Clarification backend suites verified with pytest
+- Assigner Agent backend models finalized in `models/assignment.py`
+- Candidate evaluator, assignee selector, reasoning generator, validators, and prompt contracts added under `agents/assigner/`
+- Phase 2 `AssignerAgent.assign_single` and `assign_batch` added while preserving legacy `assign_sprint_plan` compatibility
+- Assigner Agent unit test coverage added under `tests/assigner/`
+- Assigner Agent unit test coverage documented in `docs/testing/assigner-agent-unit-tests.md`
+- Clarification, Planner, Retriever, and Assigner backend suites verified with pytest
 
 ---
 
 ## In Progress
-- Planner and Retriever orchestration integration remain intentionally deferred
+- Planner, Retriever, and Assigner orchestration integration remain intentionally deferred
 
 ---
 
@@ -52,7 +58,7 @@
 - Wire clarification artifacts into Phase 2 orchestration when the endpoint/workspace integration task begins
 - Wire planner output into Phase 2 orchestration when the endpoint/workspace integration task begins
 - Wire retriever output into the future assigner/orchestration workflow when that task begins
-- Begin feature implementations that consume these contracts (assigner)
+- Begin feature implementations that consume assignment decisions when orchestration integration begins
 
 ---
 
@@ -85,4 +91,10 @@
 - Verified retrieval suite passes on 2026-06-02: 25 passed.
 - Verified full pytest suite passes on 2026-06-02: 55 passed.
 - Added Retriever Layer unit test documentation on 2026-06-02.
+- Implemented Task 7 Assigner Agent backend artifacts on 2026-06-02.
+- Added deterministic candidate evaluation, LLM tie-breaking selection, concise reasoning generation, strict response validation, fallback strategies, and service-level logging.
+- Preserved legacy `assign_sprint_plan` compatibility for the current API route while adding Phase 2 `TaskRetrievalResult` assignment methods.
+- Verified assigner suite passes on 2026-06-02: 20 passed.
+- Verified Clarification, Planner, Retriever, and Assigner backend suites pass on 2026-06-02: 75 passed.
+- Moved Assigner Agent tests into root `tests/assigner/` structure on 2026-06-02 to match existing backend test organization.
 
