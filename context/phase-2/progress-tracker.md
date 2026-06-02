@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Planner Pipeline Orchestrator backend integration
+- Implement Workspace Persistence Infrastructure (SQLite)
 
 ---
 
@@ -74,6 +74,12 @@
 - Obsolete Phase 1 retrieval tool removed from `tools/retrieval_tools.py`
 - Clarification, Planner, Retriever, Assigner, Evaluation, Validation, Workspace, and Orchestration backend suites verified with pytest
 - Partial retrieval failure path covered so failed retrievals can fall back to `UNASSIGNED` assignment without failing the assignment-count checkpoint
+- SQLite-backed `SqliteWorkspaceRepository` added under `services/workspace/`
+- SQLite database initialization and workspace serialization utilities added under `services/workspace/`
+- Planner API workspace persistence wiring switched from JSON storage to SQLite repository
+- SQLite repository unit and service compatibility coverage added under `tests/workspace/`
+- JSON workspace storage retained unchanged as fallback
+- Full backend pytest suite verified after SQLite persistence swap
 
 ---
 
@@ -144,4 +150,12 @@
 - Removed obsolete Phase 1 planning route and related compatibility code after the Phase 2 pipeline suite passed.
 - Verified orchestration suite passes on 2026-06-02: 19 passed.
 - Verified Clarification, Planner, Retriever, Assigner, Evaluation, Validation, Workspace, and Orchestration backend suites pass on 2026-06-02: 183 passed.
+- Implemented Task 12 Workspace Persistence Infrastructure (SQLite) on 2026-06-02.
+- Added SQLite schema initialization, repository implementation, isolated serialization/deserialization, and service compatibility tests.
+- Switched Phase 2 planning API construction to inject `SqliteWorkspaceRepository` while leaving repository interfaces and service facades unchanged.
+- Confirmed new persistence modules have no imports from `agents/`, `app/`, or orchestration modules.
+- Verified SQLite repository suite passes on 2026-06-02: 26 passed.
+- Verified workspace suite passes on 2026-06-02: 53 passed.
+- Verified orchestration suite passes on 2026-06-02: 20 passed.
+- Verified full backend pytest suite passes on 2026-06-02: 209 passed.
 

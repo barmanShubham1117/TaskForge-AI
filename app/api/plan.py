@@ -14,8 +14,8 @@ from models.api.api_models import (
     GetWorkspaceResponse,
 )
 from services.llm_service import LLMService
-from services.workspace.json_storage import JsonWorkspaceStorage
 from services.workspace.retrieval_service import WorkspaceRetrievalService
+from services.workspace.sqlite_repository import SqliteWorkspaceRepository
 from services.workspace.storage_service import WorkspaceStorageService
 from utils.logger import get_logger
 
@@ -26,7 +26,7 @@ router = APIRouter()
 
 @router.post("/generate-plan", response_model=GeneratePlanResponse)
 async def generate_plan(request: GeneratePlanRequest):
-    storage = JsonWorkspaceStorage()
+    storage = SqliteWorkspaceRepository()
     orchestrator = PlannerPipelineOrchestrator(
         llm_service=LLMService(),
         storage_service=WorkspaceStorageService(repository=storage),
@@ -64,7 +64,7 @@ async def generate_plan(request: GeneratePlanRequest):
 
 @router.get("/workspace/{workspace_id}", response_model=GetWorkspaceResponse)
 async def get_workspace(workspace_id: str) -> GetWorkspaceResponse:
-    retrieval = WorkspaceRetrievalService(repository=JsonWorkspaceStorage())
+    retrieval = WorkspaceRetrievalService(repository=SqliteWorkspaceRepository())
     workspace = retrieval.get_workspace(workspace_id)
     if workspace is None:
         raise HTTPException(status_code=404, detail="Workspace not found")
