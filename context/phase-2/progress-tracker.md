@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Evaluation Layer backend artifacts before orchestration integration
+- Implement Validation/Warning system backend artifacts before orchestration integration
 
 ---
 
@@ -51,11 +51,16 @@
 - Workspace evaluation compatibility export updated in `models/workspace/evaluation.py`
 - Evaluation Layer unit test coverage added under `tests/evaluation/`
 - Clarification, Planner, Retriever, Assigner, and Evaluation backend suites verified with pytest
+- Validation Layer backend models added under `models/validation/`
+- Deterministic validation rules, thresholds, and fail-safe `ValidationEngine` added under `services/validation/`
+- Validation Layer unit test coverage added under `tests/validation/`
+- Validation Layer unit test coverage documented in `docs/testing/validation-layer-unit-tests.md`
+- Clarification, Planner, Retriever, Assigner, Evaluation, and Validation backend suites verified with pytest
 
 ---
 
 ## In Progress
-- Planner, Retriever, Assigner, and Evaluation orchestration integration remain intentionally deferred
+- Planner, Retriever, Assigner, Evaluation, and Validation orchestration integration remain intentionally deferred
 
 ---
 
@@ -65,7 +70,8 @@
 - Wire retriever output into the future assigner/orchestration workflow when that task begins
 - Begin feature implementations that consume assignment decisions when orchestration integration begins
 - Wire evaluation output into Phase 2 orchestration when workspace integration begins
-- Begin Validation/Warning system implementation after Evaluation Layer artifacts are reviewed
+- Wire validation output into Phase 2 orchestration when workspace integration begins
+- Begin controlled repair workflow implementation after Validation Layer artifacts are reviewed
 
 ---
 
@@ -109,4 +115,10 @@
 - Added evaluation unit tests covering context relevance, assignment confidence, retrieval precision, sprint balance, workload distribution, and service fallback behavior.
 - Verified evaluation suite passes on 2026-06-02: 32 passed.
 - Verified Clarification, Planner, Retriever, Assigner, and Evaluation backend suites pass on 2026-06-02: 107 passed.
+- Implemented Task 9 Validation Layer backend artifacts on 2026-06-02.
+- Added validation input/result models, centralized thresholds, five deterministic warning rules, fail-safe engine execution, and structural critical summary handling.
+- Kept `has_critical` limited to structural plan issues: `SPRINT_OVERLOAD` and `MISSING_DEPENDENCY`.
+- Added validation unit tests covering missing dependencies, unassigned tasks, missing QA ownership, sprint overload, low-confidence assignments, and engine summary/failure isolation.
+- Verified validation suite passes on 2026-06-02: 32 passed.
+- Verified Clarification, Planner, Retriever, Assigner, Evaluation, and Validation backend suites pass on 2026-06-02: 139 passed.
 
