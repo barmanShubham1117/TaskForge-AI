@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Assigner Agent backend artifacts before assignment/orchestration integration
+- Implement Evaluation Layer backend artifacts before orchestration integration
 
 ---
 
@@ -46,11 +46,16 @@
 - Assigner Agent unit test coverage added under `tests/assigner/`
 - Assigner Agent unit test coverage documented in `docs/testing/assigner-agent-unit-tests.md`
 - Clarification, Planner, Retriever, and Assigner backend suites verified with pytest
+- Evaluation Layer backend models added under `models/evaluation/`
+- Deterministic evaluation scorers and fail-safe `EvaluationService` added under `services/evaluation/`
+- Workspace evaluation compatibility export updated in `models/workspace/evaluation.py`
+- Evaluation Layer unit test coverage added under `tests/evaluation/`
+- Clarification, Planner, Retriever, Assigner, and Evaluation backend suites verified with pytest
 
 ---
 
 ## In Progress
-- Planner, Retriever, and Assigner orchestration integration remain intentionally deferred
+- Planner, Retriever, Assigner, and Evaluation orchestration integration remain intentionally deferred
 
 ---
 
@@ -59,6 +64,8 @@
 - Wire planner output into Phase 2 orchestration when the endpoint/workspace integration task begins
 - Wire retriever output into the future assigner/orchestration workflow when that task begins
 - Begin feature implementations that consume assignment decisions when orchestration integration begins
+- Wire evaluation output into Phase 2 orchestration when workspace integration begins
+- Begin Validation/Warning system implementation after Evaluation Layer artifacts are reviewed
 
 ---
 
@@ -97,4 +104,9 @@
 - Verified assigner suite passes on 2026-06-02: 20 passed.
 - Verified Clarification, Planner, Retriever, and Assigner backend suites pass on 2026-06-02: 75 passed.
 - Moved Assigner Agent tests into root `tests/assigner/` structure on 2026-06-02 to match existing backend test organization.
+- Implemented Task 8 Evaluation Layer backend artifacts on 2026-06-02.
+- Added structured evaluation input/result models, deterministic metric scorers, fail-safe fallback handling, and workspace evaluation compatibility export.
+- Added evaluation unit tests covering context relevance, assignment confidence, retrieval precision, sprint balance, workload distribution, and service fallback behavior.
+- Verified evaluation suite passes on 2026-06-02: 32 passed.
+- Verified Clarification, Planner, Retriever, Assigner, and Evaluation backend suites pass on 2026-06-02: 107 passed.
 
