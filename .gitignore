@@ -71,3 +71,6 @@ test3.py
 
 # ChromaDB files
 chroma_data/
+
+# Workspace persistence files
+workspace_data/
