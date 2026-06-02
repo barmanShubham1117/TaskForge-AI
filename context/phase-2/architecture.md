@@ -169,7 +169,6 @@ rag/
   ranking/
 
 tools/
-  retrieval_tools/
   assignment_tools/
   validation_tools/
 

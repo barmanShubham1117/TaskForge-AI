@@ -4,7 +4,7 @@ import json
 from dataclasses import asdict, is_dataclass
 from typing import Any
 
-from models.sprint_model import PLANNER_OUTPUT_JSON_SCHEMA, LegacySprintPlan, PlannerOutput
+from models.sprint_model import PLANNER_OUTPUT_JSON_SCHEMA, PlannerOutput
 from services.planner_service import PlannerService
 from utils.logger import get_logger
 
@@ -65,11 +65,6 @@ class PlannerAgent:
                 ),
             ]
         )
-
-    def plan_from_transcript(self, transcript: str) -> dict[str, Any]:
-        """Compatibility wrapper for older callers during Phase 2 migration."""
-        output = self.generate_plan(transcript, clarification_artifacts={})
-        return {"plan": LegacySprintPlan.from_planner_output(output).to_dict()}
 
     def _validate_transcript(self, transcript: str) -> None:
         if not isinstance(transcript, str) or not transcript.strip():

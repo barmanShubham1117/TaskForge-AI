@@ -1,5 +1,4 @@
 import os
-import time
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 from datetime import datetime
@@ -10,8 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 from app.config import settings
-from agents.planner_agent import PlannerAgent
-from agents.assigner_agent import AssignerAgent
+from app.api.plan import router as plan_router
 from integrations.trello_service import TrelloService
 from utils.logger import get_logger
 from rag.ingest import IngestionPipeline
@@ -36,6 +34,7 @@ app = FastAPI(
     description=settings.app_description,
     lifespan=lifespan,
 )
+app.include_router(plan_router, prefix="/api")
 
 
 class AddEmployeeRequest(BaseModel):
@@ -69,17 +68,6 @@ class UpdateEmployeeRequest(BaseModel):
         if not isinstance(v, dict) or not v:
             raise ValueError("employee must be a non-empty dict")
         return v
-
-
-class SprintPlanRequest(BaseModel):
-    transcript: str
-
-    @field_validator("transcript")
-    @classmethod
-    def transcript_must_not_be_empty(cls, v: str) -> str:
-        if not v or not v.strip():
-            raise ValueError("transcript must not be empty")
-        return v.strip()
 
 
 class TrelloExportRequest(BaseModel):
@@ -303,47 +291,6 @@ def delete_employee(employee_id: str):
 
     logger.info("Employee deleted successfully: %s", employee_id)
     return _ok({"id": employee_id, "message": "Employee deleted successfully"})
-
-
-@app.post("/api/plan-sprint")
-def plan_sprint(request: SprintPlanRequest):
-    logger.info("Received POST:/api/plan-sprint request.")
-    db = DBService()
-
-    try:
-        employees = db.get_all_documents("employees")
-    except Exception as exc:
-        logger.error("Failed to verify employee data before sprint planning.", exc_info=True)
-        raise HTTPException(status_code=500, detail="Internal server error.")
-
-    if not employees:
-        logger.warning("No employee data found before sprint planning.")
-        raise HTTPException(
-            status_code=400,
-            detail="No employee data found. Please add employees before running the sprint planner."
-        )
-
-    start_time = time.time()
-    planner = PlannerAgent()
-    try:
-        plan_result = planner.plan_from_transcript(request.transcript)
-    except ValueError as exc:
-        logger.warning(str(exc))
-        raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        logger.error("Unexpected error during sprint planning.", exc_info=True)
-        raise HTTPException(status_code=500, detail="Internal server error.")
-
-    assigner = AssignerAgent()
-    try:
-        assigned_result = assigner.assign_sprint_plan(plan_result["plan"])
-    except Exception as exc:
-        logger.error("Unexpected error during sprint assignment.", exc_info=True)
-        raise HTTPException(status_code=500, detail="Internal server error.")
-
-    elapsed = time.time() - start_time
-    logger.info("Sprint plan generated and assigned successfully in %.2fs", elapsed)
-    return _ok({"plan": assigned_result["plan"], "total_elapsed_seconds": elapsed})
 
 
 @app.post("/api/export-trello")

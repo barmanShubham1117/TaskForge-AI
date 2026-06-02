@@ -1,21 +1,29 @@
 from dataclasses import dataclass
 from typing import Any
+
+from pydantic import BaseModel, field_validator
+
 from models.workspace.workspace_state import WorkspaceState
+from models.workspace.workspace_state_schema import WorkspaceStateSchema
 
 
-@dataclass
-class GeneratePlanRequest:
+class GeneratePlanRequest(BaseModel):
     transcript: str
 
+    @field_validator("transcript")
+    @classmethod
+    def transcript_must_not_be_empty(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("transcript must not be empty")
+        return value.strip()
 
-@dataclass
-class GeneratePlanResponse:
-    workspace: WorkspaceState
+
+class GeneratePlanResponse(BaseModel):
+    workspace: WorkspaceStateSchema
 
 
-@dataclass
-class GetWorkspaceResponse:
-    workspace: WorkspaceState
+class GetWorkspaceResponse(BaseModel):
+    workspace: WorkspaceStateSchema
 
 
 @dataclass

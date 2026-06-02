@@ -119,7 +119,6 @@ rag/
   ranking/
 
 tools/
-  retrieval_tools/
   assignment_tools/
   validation_tools/
 
@@ -501,7 +500,6 @@ Keep retrieval lightweight.
 Contains:
 - reusable helper tools
 - validation tools
-- retrieval tools
 - assignment tools
 
 Avoid placing orchestration logic here.

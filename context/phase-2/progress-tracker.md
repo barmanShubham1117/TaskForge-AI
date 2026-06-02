@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Implement Workspace Persistence backend artifacts before orchestration integration
+- Implement Planner Pipeline Orchestrator backend integration
 
 ---
 
@@ -32,7 +32,7 @@
 - Planner backend pytest coverage added under `tests/planner/`
 - Planner and Clarification backend suites verified with pytest
 - Planner Agent unit test coverage documented in `docs/testing/planner-agent-unit-tests.md`
-- Planner legacy API/Assigner compatibility path preserved for `plan_from_transcript`
+- Planner Agent Phase 2 `generate_plan` interface verified
 - Retriever Layer backend models added in `models/retrieval.py`
 - Retriever query builder, Chroma wrapper, result formatter, and batch pipeline added under `rag/retrieval/`
 - Deterministic candidate ranker added under `rag/ranking/`
@@ -42,7 +42,7 @@
 - Retriever, Planner, and Clarification backend suites verified with pytest
 - Assigner Agent backend models finalized in `models/assignment.py`
 - Candidate evaluator, assignee selector, reasoning generator, validators, and prompt contracts added under `agents/assigner/`
-- Phase 2 `AssignerAgent.assign_single` and `assign_batch` added while preserving legacy `assign_sprint_plan` compatibility
+- Phase 2 `AssignerAgent.assign_single` and `assign_batch` added
 - Assigner Agent unit test coverage added under `tests/assigner/`
 - Assigner Agent unit test coverage documented in `docs/testing/assigner-agent-unit-tests.md`
 - Clarification, Planner, Retriever, and Assigner backend suites verified with pytest
@@ -62,22 +62,27 @@
 - Workspace Persistence unit test coverage added under `tests/workspace/`
 - `workspace_data/` added to `.gitignore`
 - Clarification, Planner, Retriever, Assigner, Evaluation, Validation, and Workspace backend suites verified with pytest
+- Planner Pipeline Orchestrator added under `app/orchestration/`
+- Workspace Assembler added under `app/orchestration/`
+- Phase 2 planning API routes added under `app/api/plan.py`
+- `POST /api/generate-plan` and `GET /api/workspace/{workspace_id}` registered in `app/main.py`
+- Orchestration unit test coverage added under `tests/orchestration/`
+- Workspace metadata persistence schema extended with clarification artifact storage
+- Obsolete Phase 1 planning route removed from `app/main.py`
+- Obsolete planner and assigner compatibility methods removed from `agents/planner_agent.py` and `agents/assigner_agent.py`
+- Obsolete legacy sprint conversion models removed from `models/sprint_model.py`
+- Obsolete Phase 1 retrieval tool removed from `tools/retrieval_tools.py`
+- Clarification, Planner, Retriever, Assigner, Evaluation, Validation, Workspace, and Orchestration backend suites verified with pytest
+- Partial retrieval failure path covered so failed retrievals can fall back to `UNASSIGNED` assignment without failing the assignment-count checkpoint
 
 ---
 
 ## In Progress
-- Planner, Retriever, Assigner, Evaluation, Validation, and Workspace Persistence orchestration integration remain intentionally deferred
+- Controlled repair workflow implementation remains intentionally deferred
 
 ---
 
 ## Next Up
-- Wire clarification artifacts into Phase 2 orchestration when the endpoint/workspace integration task begins
-- Wire planner output into Phase 2 orchestration when the endpoint/workspace integration task begins
-- Wire retriever output into the future assigner/orchestration workflow when that task begins
-- Begin feature implementations that consume assignment decisions when orchestration integration begins
-- Wire evaluation output into Phase 2 orchestration when workspace integration begins
-- Wire validation output into Phase 2 orchestration when workspace integration begins
-- Wire workspace persistence into Phase 2 orchestration when endpoint/workspace integration begins
 - Begin controlled repair workflow implementation after Validation Layer artifacts are reviewed
 
 ---
@@ -105,7 +110,7 @@
 - Added planner schema, prompt contract, validation service, one-retry schema handling, and unit tests on 2026-06-01.
 - Verified full pytest suite passes on 2026-06-01: 26 passed.
 - Added Planner Agent unit test documentation on 2026-06-02.
-- Reviewed staged Planner Agent changes on 2026-06-02, preserved legacy `plan_from_transcript` compatibility, covered LLM JSON parse retry behavior, and verified full pytest suite passes: 30 passed.
+- Reviewed staged Planner Agent changes on 2026-06-02, covered LLM JSON parse retry behavior, and verified full pytest suite passes: 30 passed.
 - Implemented Task 6 Retriever Layer backend artifacts on 2026-06-02.
 - Added deterministic task query construction, Chroma employee retrieval wrapper, skill overlap ranking, result formatting, batch failure isolation, and service-level logging.
 - Verified retrieval suite passes on 2026-06-02: 25 passed.
@@ -113,7 +118,7 @@
 - Added Retriever Layer unit test documentation on 2026-06-02.
 - Implemented Task 7 Assigner Agent backend artifacts on 2026-06-02.
 - Added deterministic candidate evaluation, LLM tie-breaking selection, concise reasoning generation, strict response validation, fallback strategies, and service-level logging.
-- Preserved legacy `assign_sprint_plan` compatibility for the current API route while adding Phase 2 `TaskRetrievalResult` assignment methods.
+- Added Phase 2 `TaskRetrievalResult` assignment methods.
 - Verified assigner suite passes on 2026-06-02: 20 passed.
 - Verified Clarification, Planner, Retriever, and Assigner backend suites pass on 2026-06-02: 75 passed.
 - Moved Assigner Agent tests into root `tests/assigner/` structure on 2026-06-02 to match existing backend test organization.
@@ -133,4 +138,10 @@
 - Verified workspace persistence suite passes on 2026-06-02: 26 passed.
 - Verified Clarification, Planner, Retriever, Assigner, Evaluation, Validation, and Workspace backend suites pass on 2026-06-02: 166 passed.
 - Confirmed persistence layer has no imports from `agents/`, `app/`, or orchestration modules.
+- Added a deferred legacy Phase 1 cleanup requirement to Task 11 on 2026-06-02, gated behind successful Phase 2 pipeline implementation and verification.
+- Implemented Task 11 Planner Pipeline Orchestrator on 2026-06-02.
+- Added deterministic orchestration sequencing, workspace assembly, Phase 2 API routes, checkpoint errors, reasoning event collection, and workspace persistence integration.
+- Removed obsolete Phase 1 planning route and related compatibility code after the Phase 2 pipeline suite passed.
+- Verified orchestration suite passes on 2026-06-02: 19 passed.
+- Verified Clarification, Planner, Retriever, Assigner, Evaluation, Validation, Workspace, and Orchestration backend suites pass on 2026-06-02: 183 passed.
 

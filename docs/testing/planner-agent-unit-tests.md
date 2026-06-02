@@ -24,11 +24,8 @@ assignment, evaluation, validation repair, or frontend flows.
   parse error
 - `PlannerService` raises a deterministic schema error after retry failure
 - `PlannerAgent` assembles prompts from transcript and clarification artifacts
-- `PlannerAgent` legacy `plan_from_transcript` wrapper returns the nested sprint
-  shape expected by existing API and assignment flows
 - `PlannerAgent` prompt contract prohibits employee assignment and retrieval
 - `PlannerAgent` rejects empty transcripts before calling the service
-- planner output can be converted to the legacy nested sprint plan shape
 
 ## Validation Boundary
 

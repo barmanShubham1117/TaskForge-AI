@@ -11,6 +11,7 @@ class WorkspaceMetadataSchema(BaseModel):
     owner: str | None = None
     created_at: str | None = None
     updated_at: str | None = None
+    clarification: dict[str, Any] | None = None
 
 
 class TaskSchema(BaseModel):
