@@ -38,12 +38,24 @@ def test_build_query_empty_fields_raises_value_error() -> None:
         TaskQueryBuilder().build_query(make_task(title="", description="", epic_id=""))
 
 
-def test_extract_skill_terms_returns_lowercase_tokens() -> None:
+def test_extract_skill_terms_returns_known_profile_terms_only() -> None:
     terms = TaskQueryBuilder().extract_skill_terms(
         make_task(title="React/FastAPI", description="Build API, tests.", epic_id="Full-Stack")
     )
 
-    assert terms == ["react", "fastapi", "build", "api", "tests", "full", "stack"]
+    assert terms == ["api testing", "full stack", "fastapi", "testing", "react", "api"]
+
+
+def test_extract_skill_terms_filters_prose_from_clerk_frontend_task() -> None:
+    terms = TaskQueryBuilder().extract_skill_terms(
+        make_task(
+            title="Implement Clerk SDK in Next.js frontend",
+            description="Wire in Clerk @clerk/nextjs package and use embedded components.",
+            epic_id="Authentication Integration",
+        )
+    )
+
+    assert terms == ["frontend", "next js"]
 
 
 def test_extract_skill_terms_empty_task_returns_empty_list() -> None:

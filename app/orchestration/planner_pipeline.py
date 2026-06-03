@@ -20,6 +20,7 @@ from models.workspace.evaluation import EvaluationSummary
 from models.workspace.sprint import Sprint, SprintPlan
 from models.workspace.task import Task
 from models.workspace.workspace_state_schema import ReasoningEventSchema, WorkspaceStateSchema
+from rag.retrieval.query_builder import extract_profile_terms
 from rag.retrieval.retrieval_pipeline import TaskRetrieverPipeline
 from services.evaluation.evaluation_service import EvaluationService
 from services.validation.validation_engine import ValidationEngine
@@ -398,7 +399,7 @@ class PlannerPipelineOrchestrator:
         planner_output: PlannerOutput,
     ) -> Dict[str, List[str]]:
         return {
-            task.id: _tokenize_skill_terms(
+            task.id: extract_profile_terms(
                 " ".join([task.title, task.description, task.epic_id])
             )
             for task in planner_output.tasks
@@ -412,9 +413,18 @@ class PlannerPipelineOrchestrator:
         for result in retrieval_batch.results:
             for candidate in result.candidates:
                 employee_skills.setdefault(candidate.employee_id, [])
-                for skill in candidate.skills:
-                    if skill not in employee_skills[candidate.employee_id]:
-                        employee_skills[candidate.employee_id].append(skill)
+                profile_terms = extract_profile_terms(
+                    " ".join(
+                        [
+                            " ".join(candidate.skills),
+                            candidate.role,
+                            str(candidate.metadata.get("additional_info", "")),
+                        ]
+                    )
+                )
+                for term in profile_terms:
+                    if term not in employee_skills[candidate.employee_id]:
+                        employee_skills[candidate.employee_id].append(term)
         return employee_skills
 
     def _log_stage_complete(self, stage_name: str, workspace_id: str) -> None:
@@ -446,10 +456,3 @@ def _evaluation_summary(evaluation_result: EvaluationResult) -> EvaluationSummar
         sprint_balance=evaluation_result.sprint_balance.score,
         workload_distribution=evaluation_result.workload_distribution.score,
     )
-
-
-def _tokenize_skill_terms(text: str) -> list[str]:
-    import re
-
-    tokens = re.split(r"[\s\W_]+", text.lower())
-    return [token for token in tokens if token]

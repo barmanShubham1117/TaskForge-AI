@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from models.retrieval import RetrievalCandidate
+from rag.retrieval.query_builder import extract_profile_terms
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -32,7 +33,7 @@ class CandidateRanker:
         metadata = result.get("metadata") or {}
         skills = self._parse_skills(metadata.get("skills", []))
         semantic_score = self._bounded_score(1.0 - float(result.get("distance", 0.0) or 0.0))
-        skill_overlap_score = self._skill_overlap_score(task_skill_terms, skills)
+        skill_overlap_score = self._skill_overlap_score(task_skill_terms, skills, metadata)
         combined_score = (0.6 * semantic_score) + (0.4 * skill_overlap_score)
 
         return RetrievalCandidate(
@@ -57,12 +58,24 @@ class CandidateRanker:
 
         return []
 
-    def _skill_overlap_score(self, task_skill_terms: List[str], skills: List[str]) -> float:
-        skills_text = " ".join(skills).lower()
+    def _skill_overlap_score(
+        self,
+        task_skill_terms: List[str],
+        skills: List[str],
+        metadata: Dict[str, Any] | None = None,
+    ) -> float:
+        profile_text = " ".join(
+            [
+                " ".join(skills),
+                str((metadata or {}).get("role", "")),
+                str((metadata or {}).get("additional_info", "")),
+            ]
+        )
+        profile_terms = set(extract_profile_terms(profile_text))
         matched_skills = sum(
             1
             for term in task_skill_terms
-            if term.lower() in skills_text
+            if term.lower() in profile_terms
         )
         return matched_skills / max(len(task_skill_terms), 1)
 

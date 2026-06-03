@@ -65,6 +65,7 @@ ehthumbs.db
 *.log
 
 # Sample Files
+data/
 test.py
 test2.py
 test3.py

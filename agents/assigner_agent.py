@@ -1,9 +1,12 @@
 from typing import TYPE_CHECKING, List, Optional
 
 from utils.logger import get_logger
+from agents.assigner.assignment_policy import AssignmentPolicy
 from agents.assigner.assignee_selector import AssigneeSelector
 from agents.assigner.candidate_evaluator import CandidateEvaluator
+from agents.assigner.profile_scorer import CandidateProfileScorer
 from agents.assigner.reasoning_generator import ReasoningGenerator
+from agents.assigner.task_classifier import TaskClassifier
 from models.assignment import AssignmentBatchResult, AssignmentDecision, SelectionMetadata
 from models.retrieval import RetrievalCandidate, TaskRetrievalResult
 
@@ -32,6 +35,9 @@ class AssignerAgent:
         self.candidate_evaluator = CandidateEvaluator()
         self.assignee_selector = AssigneeSelector(self.llm_service)
         self.reasoning_generator = ReasoningGenerator(self.llm_service)
+        self.task_classifier = TaskClassifier()
+        self.profile_scorer = CandidateProfileScorer()
+        self.assignment_policy = AssignmentPolicy()
 
     def assign_batch(
         self,
@@ -65,25 +71,48 @@ class AssignerAgent:
     def assign_single(self, retrieval_result: TaskRetrievalResult) -> AssignmentDecision:
         """Assign one task from its retrieved employee candidates."""
         candidates = retrieval_result.candidates
-        evaluation_result = self.candidate_evaluator.evaluate(
-            candidates,
-            margin_threshold=self.margin_threshold,
+        classification = self.task_classifier.classify(retrieval_result.query_used)
+        self.logger.info(
+            "Task %s classified as %s; terms=%s",
+            retrieval_result.task_id,
+            classification.primary_category,
+            classification.matched_terms,
         )
-        selection_result = self.assignee_selector.select(
+        profile_scores = self.profile_scorer.score_candidates(candidates, classification)
+        for score in profile_scores:
+            self.logger.info(
+                "Task %s candidate %s scored final=%.3f role=%.3f skill=%.3f",
+                retrieval_result.task_id,
+                score.employee_id,
+                score.final_score,
+                score.role_fit_score,
+                score.skill_fit_score,
+            )
+
+        policy_result = self.assignment_policy.decide(candidates, profile_scores)
+        selection_result = self.assignee_selector.select_from_policy(
             task_id=retrieval_result.task_id,
             task_context=retrieval_result.query_used,
-            evaluation_result=evaluation_result,
+            policy_result=policy_result,
+            task_category=classification.primary_category,
+            required_profile_terms=classification.required_profile_terms,
         )
         selected_candidate = self._find_selected_candidate(candidates, selection_result.assignee)
+        selected_profile_score = policy_result.profile_scores.get(selection_result.assignee)
         reasoning_summary = self.reasoning_generator.generate(
             task_id=retrieval_result.task_id,
             task_context=retrieval_result.query_used,
             selection_result=selection_result,
             selected_candidate=selected_candidate,
-            all_candidates=evaluation_result.top_candidates or candidates,
+            all_candidates=policy_result.top_candidates or candidates,
+            profile_score=selected_profile_score,
         )
 
-        top_candidate_score = self._top_candidate_score(candidates)
+        top_candidate_score = (
+            policy_result.top_profile_score.final_score
+            if policy_result.top_profile_score is not None
+            else self._top_candidate_score(candidates)
+        )
         return AssignmentDecision(
             task_id=retrieval_result.task_id,
             assignee=selection_result.assignee,

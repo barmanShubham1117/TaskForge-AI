@@ -86,6 +86,14 @@
 - FastAPI startup now probes SQLite workspace database availability
 - Workspace persistence integration coverage added under `tests/workspace/`
 - Full backend pytest suite verified after persistence integration
+- Retrieval skill extraction now uses curated profile terms instead of noisy full-text tokens
+- Retrieval ranking now considers employee role and background alongside skills for deterministic profile overlap
+- Single-employee ingestion now persists `skills` metadata consistently with bulk ingestion
+- Full backend pytest suite verified after assignment-quality fixes
+- Assignment LLM call reduction implementation spec added under `docs/specs/`
+- Assignment LLM call reduction implemented with deterministic classification, profile scoring, assignment policy, and deterministic reasoning summaries
+- Assignment-stage reasoning no longer calls the LLM by default
+- Full backend pytest suite verified after assignment LLM call reduction implementation
 
 ---
 
@@ -172,4 +180,19 @@
 - Verified workspace suite passes on 2026-06-03: 63 passed.
 - Verified orchestration suite passes on 2026-06-03: 20 passed.
 - Verified full backend pytest suite passes on 2026-06-03: 219 passed.
+- Improved assignment-quality retrieval behavior on 2026-06-04 after a Clerk/Razorpay planning payload exposed noisy skill extraction and low retrieval precision.
+- Replaced prose-token skill extraction with curated profile term extraction for task retrieval and evaluation inputs.
+- Included employee role/background terms in deterministic candidate overlap so role-specific tasks can match Frontend, Backend, QA, DevOps, Cloud, and Security profiles.
+- Fixed single-employee ingestion to include `skills` metadata, matching the bulk ingestion path.
+- Verified retrieval, evaluation, and orchestration suites pass on 2026-06-04: 79 passed.
+- Verified full backend pytest suite passes on 2026-06-04 after retrieval assignment-quality fixes: 221 passed.
+- Added `docs/specs/assignment-llm-call-reduction-spec.md` on 2026-06-04 to define deterministic assignment selection, role/category guardrails, deterministic reasoning summaries, LLM tie-break gates, logging, test coverage, and acceptance criteria for reducing assignment-stage LLM calls.
+- Implemented assignment LLM call reduction on 2026-06-04.
+- Added deterministic task classification, candidate profile scoring, assignment policy gating, and deterministic reasoning summaries.
+- Updated `AssignerAgent.assign_single` to use deterministic policy decisions before invoking the existing LLM tie-break fallback.
+- Kept public assignment response shape unchanged while preserving existing LLM tie-break validation for genuinely ambiguous cases.
+- Added assigner tests for classification, profile scoring, disqualification, policy decisions, deterministic reasoning, and Clerk/Razorpay-style assignment integration.
+- Verified assigner suite passes on 2026-06-04: 49 passed.
+- Verified retrieval, evaluation, and orchestration suites pass on 2026-06-04: 79 passed.
+- Verified full backend pytest suite passes on 2026-06-04 after assignment LLM call reduction implementation: 250 passed.
 

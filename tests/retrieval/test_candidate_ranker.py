@@ -5,6 +5,7 @@ def raw_result(
     employee_id: str = "emp-1",
     skills=None,
     distance: float = 0.2,
+    role: str = "Backend Engineer",
 ) -> dict:
     if skills is None:
         skills = ["Python", "FastAPI"]
@@ -14,7 +15,7 @@ def raw_result(
         "distance": distance,
         "metadata": {
             "name": "Jane Smith",
-            "role": "Backend Engineer",
+            "role": role,
             "skills": skills,
             "availability": "High",
             "experience": 5,
@@ -38,6 +39,15 @@ def test_partial_skill_overlap_scores_ratio() -> None:
     candidates = CandidateRanker().rank([raw_result(skills=["Python"])], ["python", "fastapi"])
 
     assert candidates[0].skill_overlap_score == 0.5
+
+
+def test_role_terms_contribute_to_profile_overlap() -> None:
+    candidates = CandidateRanker().rank(
+        [raw_result(skills=["React"], distance=0.2, role="Frontend Engineer")],
+        ["frontend", "react"],
+    )
+
+    assert candidates[0].skill_overlap_score == 1.0
 
 
 def test_combined_score_uses_weighted_formula() -> None:

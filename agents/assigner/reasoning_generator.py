@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, List, Optional
 
+from agents.assigner.deterministic_reasoning import DeterministicReasoningGenerator
+from agents.assigner.profile_scorer import CandidateProfileScore
 from models.retrieval import RetrievalCandidate
 from models.assignment import REASONING_SUMMARY_JSON_SCHEMA
 from utils.logger import get_logger
@@ -19,6 +21,7 @@ logger = get_logger(__name__)
 class ReasoningGenerator:
     def __init__(self, llm_service: "LLMService") -> None:
         self.llm_service = llm_service
+        self.deterministic_generator = DeterministicReasoningGenerator()
 
     def generate(
         self,
@@ -27,19 +30,14 @@ class ReasoningGenerator:
         selection_result: SelectionResult,
         selected_candidate: Optional[RetrievalCandidate],
         all_candidates: List[RetrievalCandidate],
+        profile_score: Optional[CandidateProfileScore] = None,
     ) -> str:
-        if selection_result.method == "fallback" or selection_result.assignee == "UNASSIGNED":
+        if selection_result.assignee == "UNASSIGNED":
             logger.warning("Generating fallback reasoning for task %s", task_id)
             return "No suitable candidates found. Manual assignment required."
 
-        if selection_result.method == "deterministic":
-            return self._generate_deterministic_reasoning(selected_candidate)
-
-        try:
-            return self._generate_llm_reasoning(task_context, selected_candidate, all_candidates)
-        except Exception as error:  # noqa: BLE001
-            logger.error("LLM reasoning generation failed for task %s: %s", task_id, error)
-            return self._generate_fallback_summary(selected_candidate)
+        logger.info("Task %s deterministic reasoning generated", task_id)
+        return self.deterministic_generator.generate(selected_candidate, profile_score)
 
     def _generate_deterministic_reasoning(
         self,

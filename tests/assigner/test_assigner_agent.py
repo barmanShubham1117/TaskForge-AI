@@ -111,9 +111,10 @@ def test_metadata_population():
     assert decision.assignee == "E2"
     assert decision.selection_metadata.selection_method == "llm_tiebreak"
     assert decision.selection_metadata.candidates_evaluated == 2
-    assert decision.selection_metadata.top_candidate_score == 0.82
-    assert round(decision.selection_metadata.score_margin, 2) == 0.01
+    assert round(decision.selection_metadata.top_candidate_score, 3) == 0.501
+    assert round(decision.selection_metadata.score_margin, 3) == 0.003
     assert decision.selection_metadata.llm_used is True
+    assert len(llm.calls) == 1
 
 
 def test_failed_task_ids_tracking():

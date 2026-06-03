@@ -34,7 +34,7 @@ def test_deterministic_reasoning_high_skill_match():
 
     summary = generator.generate("T1", "Build API", selection, make_candidate(overlap=0.8), [])
 
-    assert summary == "Assigned to Alice (Backend Developer) based on highest skill match."
+    assert summary == "Assigned to Alice based on their Backend Developer role and the strongest available profile match with high availability."
 
 
 def test_deterministic_reasoning_high_experience():
@@ -43,10 +43,10 @@ def test_deterministic_reasoning_high_experience():
 
     summary = generator.generate("T1", "Build API", selection, make_candidate(overlap=0.4, experience=6), [])
 
-    assert summary == "Assigned to Alice (Backend Developer) based on strong relevant experience."
+    assert summary == "Assigned to Alice based on their Backend Developer role and the strongest available profile match with high availability."
 
 
-def test_llm_reasoning_generation():
+def test_llm_tiebreak_reasoning_stays_deterministic():
     llm = FakeLLMService(
         {"reasoning_summary": "Assigned to Alice for relevant backend skills."}
     )
@@ -56,8 +56,8 @@ def test_llm_reasoning_generation():
 
     summary = generator.generate("T1", "Build API", selection, candidate, [candidate])
 
-    assert summary == "Assigned to Alice for relevant backend skills."
-    assert len(llm.calls) == 1
+    assert summary == "Assigned to Alice based on their Backend Developer role and the strongest available profile match with high availability."
+    assert len(llm.calls) == 0
 
 
 def test_fallback_reasoning():
@@ -69,12 +69,13 @@ def test_fallback_reasoning():
     assert summary == "No suitable candidates found. Manual assignment required."
 
 
-def test_reasoning_length_validation():
+def test_llm_reasoning_is_not_called_for_long_llm_response():
     llm = FakeLLMService({"reasoning_summary": "x" * 151})
     generator = ReasoningGenerator(llm)
     selection = SelectionResult("E1", "llm_tiebreak", True, 0.01)
 
     summary = generator.generate("T1", "Build API", selection, make_candidate(), [])
 
-    assert summary == "Assigned to Alice."
+    assert len(summary) <= 150
+    assert len(llm.calls) == 0
 
