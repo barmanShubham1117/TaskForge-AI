@@ -18,6 +18,36 @@ Response:
 }
 ```
 
+## POST /generate-plan/stream
+
+Streams planning workflow progress as Server-Sent Events.
+
+Request:
+
+```json
+{
+  "transcript": "string"
+}
+```
+
+Response headers:
+
+```txt
+Content-Type: text/event-stream
+Cache-Control: no-cache
+Connection: keep-alive
+```
+
+Event frame:
+
+```txt
+event: workflow.started
+data: {"event":"workflow.started","timestamp":"2026-06-04T00:00:00Z","workspace_id":"workspace-id","sequence":1,"payload":{}}
+
+```
+
+Stream events are informational only. `WorkspaceState` remains authoritative.
+
 ## GET /workspace/{id}
 
 Response:
@@ -69,19 +99,20 @@ Response:
 
 ## SSE Events
 
-Events emitted (informational only):
+Backend streaming events emitted by `POST /generate-plan/stream`:
 
 - `workflow.started`
-- `clarification.generated`
-- `planning.started`
-- `planning.completed`
-- `assignment.started`
-- `assignment.completed`
-- `evaluation.completed`
-- `repair.triggered`
+- `workflow.completed`
+- `workflow.failed`
+- `stage.started`
+- `stage.completed`
+- `checkpoint.passed`
+- `checkpoint.failed`
+- `reasoning.generated`
+- `workspace.assembled`
+- `workspace.persisted`
 - `workspace.updated`
-- `export.started`
-- `export.completed`
+- `stream.keepalive`
 
 Event envelope:
 
@@ -89,7 +120,48 @@ Event envelope:
 {
   "event": "string",
   "timestamp": "string",
+  "workspace_id": "string | null",
+  "sequence": 1,
   "payload": {}
+}
+```
+
+Common payload shapes:
+
+```json
+{
+  "workspace_id": "string",
+  "stage": "planner",
+  "label": "Generating sprint plan",
+  "progress": 0.12
+}
+```
+
+```json
+{
+  "workspace_id": "string",
+  "stage": "planner",
+  "code": "PLANNER_OUTPUT_VALID",
+  "status": "passed",
+  "message": "Planner output includes tasks and sprints."
+}
+```
+
+```json
+{
+  "workspace_id": "string",
+  "reasoning": {
+    "timestamp": "2026-06-04T00:00:00Z",
+    "event_type": "PLANNING",
+    "title": "Sprint Plan Generated",
+    "summary": "Generated 2 sprints with 11 tasks."
+  }
+}
+```
+
+```json
+{
+  "workspace": { /* WorkspaceState */ }
 }
 ```
 

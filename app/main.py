@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
 from app.config import settings
 from app.api.plan import router as plan_router
+from app.api.plan_stream import router as plan_stream_router
 from integrations.trello_service import TrelloService
 from utils.logger import get_logger
 from rag.ingest import IngestionPipeline
@@ -47,6 +48,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(plan_router, prefix="/api")
+app.include_router(plan_stream_router, prefix="/api")
 
 
 class AddEmployeeRequest(BaseModel):

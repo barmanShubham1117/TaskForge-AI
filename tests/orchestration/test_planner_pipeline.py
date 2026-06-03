@@ -381,3 +381,82 @@ def test_module_unexpected_exception_raises_pipeline_error(
 
     assert error.value.code == "PIPELINE_UNEXPECTED_ERROR"
     assert error.value.stage == "planner"
+
+
+def test_run_emits_streaming_events_on_success(
+    mock_storage_service,
+    mock_clarification_artifact,
+    mock_planner_output,
+    mock_retrieval_batch,
+    mock_assignment_batch,
+    mock_evaluation_result,
+    mock_validation_result,
+):
+    events = []
+    orchestrator = make_orchestrator(
+        mock_storage_service,
+        mock_planner_output,
+        mock_retrieval_batch,
+        mock_assignment_batch,
+        mock_evaluation_result,
+        mock_validation_result,
+    )
+
+    with patch("app.orchestration.planner_pipeline.run_clarification", return_value=mock_clarification_artifact):
+        orchestrator.run(
+            "Build the workspace.",
+            event_sink=lambda event, payload, workspace_id: events.append(
+                {
+                    "event": event,
+                    "payload": payload,
+                    "workspace_id": workspace_id,
+                }
+            ),
+        )
+
+    event_names = [event["event"] for event in events]
+    assert event_names[0] == "workflow.started"
+    assert event_names.count("stage.started") == 8
+    assert event_names.count("stage.completed") == 8
+    assert "checkpoint.passed" in event_names
+    assert event_names.count("reasoning.generated") == 6
+    assert "workspace.assembled" in event_names
+    assert "workspace.persisted" in event_names
+    assert "workspace.updated" in event_names
+    assert event_names[-1] == "workflow.completed"
+
+
+def test_run_emits_checkpoint_failed_on_empty_planner_output(
+    mock_storage_service,
+    mock_clarification_artifact,
+    mock_retrieval_batch,
+    mock_assignment_batch,
+    mock_evaluation_result,
+    mock_validation_result,
+):
+    events = []
+    orchestrator = make_orchestrator(
+        mock_storage_service,
+        PlannerOutput(),
+        mock_retrieval_batch,
+        mock_assignment_batch,
+        mock_evaluation_result,
+        mock_validation_result,
+    )
+
+    with patch("app.orchestration.planner_pipeline.run_clarification", return_value=mock_clarification_artifact):
+        with pytest.raises(PipelineStageError):
+            orchestrator.run(
+                "Build the workspace.",
+                event_sink=lambda event, payload, workspace_id: events.append(
+                    {
+                        "event": event,
+                        "payload": payload,
+                        "workspace_id": workspace_id,
+                    }
+                ),
+            )
+
+    assert events[-2]["event"] == "checkpoint.failed"
+    assert events[-2]["payload"]["code"] == "PLANNER_OUTPUT_EMPTY"
+    assert events[-1]["event"] == "workflow.failed"

@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Workspace Persistence Integration completed; controlled repair workflow remains intentionally deferred
+- Backend-only SSE streaming implementation is next; frontend SSE consumption and controlled repair workflow remain intentionally deferred
 
 ---
 
@@ -94,6 +94,11 @@
 - Assignment LLM call reduction implemented with deterministic classification, profile scoring, assignment policy, and deterministic reasoning summaries
 - Assignment-stage reasoning no longer calls the LLM by default
 - Full backend pytest suite verified after assignment LLM call reduction implementation
+- Backend-only SSE, progress events, reasoning events, workspace update events, and pipeline checkpoints implementation spec added under `context/phase-2/feature-specs/15_sse_progress_reasoning_workspace_checkpoints.md`
+- Backend-only SSE streaming implemented with stream event validation, SSE encoding, event publishing, stage progress helpers, orchestrator event-sink emission, and `POST /api/generate-plan/stream`
+- API contract documentation updated for backend SSE streaming
+- Focused streaming and orchestration tests verified
+- Full backend pytest suite verified after backend SSE streaming implementation
 
 ---
 
@@ -103,7 +108,8 @@
 ---
 
 ## Next Up
-- Begin controlled repair workflow implementation after Validation Layer artifacts are reviewed
+- Frontend SSE consumption remains deferred to a future feature spec
+- Controlled repair workflow implementation remains deferred until streaming observability is reviewed
 
 ---
 
@@ -195,4 +201,18 @@
 - Verified assigner suite passes on 2026-06-04: 49 passed.
 - Verified retrieval, evaluation, and orchestration suites pass on 2026-06-04: 79 passed.
 - Verified full backend pytest suite passes on 2026-06-04 after assignment LLM call reduction implementation: 250 passed.
+- Added Task 15 backend-only SSE streaming feature spec on 2026-06-04.
+- The spec defines `POST /api/generate-plan/stream`, backend stream event contracts, progress events, safe reasoning events, workspace update events, pipeline checkpoint events, implementation order, tests, acceptance criteria, and explicit non-goals.
+- Updated Task 15 scope on 2026-06-04 to explicitly disallow frontend changes; frontend SSE client, hooks, TypeScript streaming types, and workspace UI wiring are deferred to a future feature spec.
+- Implemented Task 15 backend-only SSE streaming on 2026-06-04.
+- Added validated backend `StreamEvent` contract with supported event names, sequence numbers, workspace IDs, timestamps, and JSON payloads.
+- Added backend streaming helpers under `app/streaming/` for stage progress, SSE frame encoding, and stream event publishing.
+- Extended `PlannerPipelineOrchestrator.run` with an optional event sink while preserving the existing non-streaming `POST /api/generate-plan` behavior.
+- The pipeline now emits workflow lifecycle events, stage progress events, safe reasoning events, checkpoint pass/failure events, workspace assembly/persistence events, and final `workspace.updated` events.
+- Added `POST /api/generate-plan/stream` under `app/api/plan_stream.py` and registered it in `app/main.py`.
+- Updated `docs/api-contracts.md` with backend SSE route, event envelope, supported event names, and payload examples.
+- Added backend streaming unit tests for encoder, publisher, stage progress, orchestrator event emission, and stream route behavior.
+- Verified focused streaming and orchestration suites on 2026-06-04: 37 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI is not installed.
+- Verified full backend pytest suite on 2026-06-04 after backend SSE implementation: 267 passed, 1 skipped.
+- Confirmed no frontend implementation was performed for Task 15.
 

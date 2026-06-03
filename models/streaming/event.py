@@ -1,9 +1,38 @@
-from dataclasses import dataclass
-from typing import Any, Dict
+from __future__ import annotations
+
+from typing import Any, ClassVar
+
+from pydantic import BaseModel, Field, field_validator
 
 
-@dataclass
-class StreamEvent:
+SUPPORTED_STREAM_EVENTS = {
+    "workflow.started",
+    "workflow.completed",
+    "workflow.failed",
+    "stage.started",
+    "stage.completed",
+    "checkpoint.passed",
+    "checkpoint.failed",
+    "reasoning.generated",
+    "workspace.assembled",
+    "workspace.persisted",
+    "workspace.updated",
+    "stream.keepalive",
+}
+
+
+class StreamEvent(BaseModel):
     event: str
     timestamp: str
-    payload: Dict[str, Any]
+    workspace_id: str | None = None
+    sequence: int = Field(ge=1)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+    supported_events: ClassVar[set[str]] = SUPPORTED_STREAM_EVENTS
+
+    @field_validator("event")
+    @classmethod
+    def event_must_be_supported(cls, value: str) -> str:
+        if value not in SUPPORTED_STREAM_EVENTS:
+            raise ValueError(f"unsupported stream event: {value}")
+        return value

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Dict, List
+from typing import Any, Callable, Dict, List, Optional
 from uuid import uuid4
 
 from agents.assigner_agent import AssignerAgent
-from agents.clarification import run_clarification
 from agents.planner_agent import PlannerAgent
+from agents.clarification import run_clarification
 from app.orchestration.workspace_assembler import WorkspaceAssembler
+from app.streaming.stage_progress import get_stage_progress
 from models.assignment import AssignmentBatchResult
 from models.evaluation.inputs import EvaluationInput
 from models.evaluation.results import EvaluationResult
@@ -29,6 +30,8 @@ from services.workspace.storage_service import WorkspaceStorageService
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+StreamEventSink = Callable[[str, Dict[str, Any], Optional[str]], Any]
 
 PIPELINE_ERROR_CODES = {
     "PLANNER_OUTPUT_EMPTY": "No tasks or sprints returned.",
@@ -78,86 +81,141 @@ class PlannerPipelineOrchestrator:
         self.validation_engine = ValidationEngine()
         self.assembler = WorkspaceAssembler()
 
-    def run(self, transcript: str) -> WorkspaceStateSchema:
+    def run(
+        self,
+        transcript: str,
+        event_sink: StreamEventSink | None = None,
+    ) -> WorkspaceStateSchema:
         workspace_id = str(uuid4())
         reasoning_events: list[ReasoningEventSchema] = []
         stage = "start"
         logger.info("Pipeline started - workspace_id=%s", workspace_id)
+        self._emit(
+            event_sink,
+            "workflow.started",
+            {"workspace_id": workspace_id, "transcript_received": True},
+            workspace_id,
+        )
 
         try:
             stage = "clarification"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             clarification_artifact = self._run_clarification(transcript)
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="ANALYSIS",
-                    title="Transcript Analysis",
-                    summary=(
-                        "Clarification complete. "
-                        f"{len(clarification_artifact.missing_fields)} gap(s) detected."
-                    ),
-                )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="ANALYSIS",
+                title="Transcript Analysis",
+                summary=(
+                    "Clarification complete. "
+                    f"{len(clarification_artifact.missing_fields)} gap(s) detected."
+                ),
             )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             stage = "planner"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             planner_output = self.planner_agent.generate_plan(
                 transcript,
                 clarification_artifact,
             )
-            self._validate_planner_output(planner_output)
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="PLANNING",
-                    title="Sprint Plan Generated",
-                    summary=(
-                        f"Generated {len(planner_output.sprints)} sprints "
-                        f"with {len(planner_output.tasks)} tasks."
-                    ),
-                )
+            try:
+                self._validate_planner_output(planner_output)
+            except PipelineStageError as error:
+                self._emit_checkpoint_failed(event_sink, workspace_id, error)
+                raise
+            self._emit_checkpoint_passed(
+                event_sink,
+                workspace_id,
+                stage,
+                "PLANNER_OUTPUT_VALID",
+                "Planner output includes tasks and sprints.",
             )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="PLANNING",
+                title="Sprint Plan Generated",
+                summary=(
+                    f"Generated {len(planner_output.sprints)} sprints "
+                    f"with {len(planner_output.tasks)} tasks."
+                ),
+            )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             stage = "retrieval"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             retrieval_batch = self.retriever.retrieve_for_tasks(planner_output.tasks)
-            self._validate_retrieval_output(retrieval_batch)
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="RETRIEVAL",
-                    title="Employee Candidates Retrieved",
-                    summary=(
-                        "Retrieved candidates for "
-                        f"{retrieval_batch.successful_retrievals}/"
-                        f"{retrieval_batch.total_tasks} tasks."
-                    ),
-                )
+            try:
+                self._validate_retrieval_output(retrieval_batch)
+            except PipelineStageError as error:
+                self._emit_checkpoint_failed(event_sink, workspace_id, error)
+                raise
+            self._emit_checkpoint_passed(
+                event_sink,
+                workspace_id,
+                stage,
+                "RETRIEVAL_OUTPUT_VALID",
+                "Employee retrieval returned at least one successful result.",
             )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="RETRIEVAL",
+                title="Employee Candidates Retrieved",
+                summary=(
+                    "Retrieved candidates for "
+                    f"{retrieval_batch.successful_retrievals}/"
+                    f"{retrieval_batch.total_tasks} tasks."
+                ),
+            )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             stage = "assignment"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             retrieval_results = self._complete_retrieval_results(
                 tasks=planner_output.tasks,
                 retrieval_batch=retrieval_batch,
             )
             assignment_batch = self.assigner.assign_batch(retrieval_results)
-            self._validate_assignment_output(
-                assignment_batch=assignment_batch,
-                tasks=planner_output.tasks,
+            try:
+                self._validate_assignment_output(
+                    assignment_batch=assignment_batch,
+                    tasks=planner_output.tasks,
+                )
+            except PipelineStageError as error:
+                self._emit_checkpoint_failed(event_sink, workspace_id, error)
+                raise
+            self._emit_checkpoint_passed(
+                event_sink,
+                workspace_id,
+                stage,
+                "ASSIGNMENT_OUTPUT_VALID",
+                "Assignment output count matches planner task count.",
             )
             unassigned_count = sum(
                 1
                 for assignment in assignment_batch.assignments
                 if assignment.assignee == "UNASSIGNED"
             )
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="ASSIGNMENT",
-                    title="Tasks Assigned",
-                    summary=(
-                        f"Assigned {len(assignment_batch.assignments)} tasks. "
-                        f"{unassigned_count} unassigned."
-                    ),
-                )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="ASSIGNMENT",
+                title="Tasks Assigned",
+                summary=(
+                    f"Assigned {len(assignment_batch.assignments)} tasks. "
+                    f"{unassigned_count} unassigned."
+                ),
             )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             sprint_plan = self._build_workspace_sprint_plan(
@@ -166,6 +224,7 @@ class PlannerPipelineOrchestrator:
             )
 
             stage = "evaluation"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             evaluation_result = self.evaluation_service.evaluate(
                 EvaluationInput(
                     sprint_plan=sprint_plan,
@@ -179,21 +238,24 @@ class PlannerPipelineOrchestrator:
                     employee_skills=self._extract_employee_skills(retrieval_batch),
                 )
             )
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="EVALUATION",
-                    title="Plan Evaluated",
-                    summary=(
-                        "Assignment confidence: "
-                        f"{evaluation_result.assignment_confidence.score:.0%}. "
-                        "Sprint balance: "
-                        f"{evaluation_result.sprint_balance.score:.0f}/100."
-                    ),
-                )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="EVALUATION",
+                title="Plan Evaluated",
+                summary=(
+                    "Assignment confidence: "
+                    f"{evaluation_result.assignment_confidence.score:.0%}. "
+                    "Sprint balance: "
+                    f"{evaluation_result.sprint_balance.score:.0f}/100."
+                ),
             )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             stage = "validation"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             evaluation_summary = _evaluation_summary(evaluation_result)
             validation_result = self.validation_engine.validate(
                 ValidationInput(
@@ -202,16 +264,19 @@ class PlannerPipelineOrchestrator:
                     per_task_confidence=evaluation_result.assignment_confidence.per_task_scores,
                 )
             )
-            reasoning_events.append(
-                _reasoning_event(
-                    event_type="VALIDATION",
-                    title="Validation Complete",
-                    summary=f"{len(validation_result.warnings)} warning(s) detected.",
-                )
+            self._append_reasoning_event(
+                reasoning_events=reasoning_events,
+                event_sink=event_sink,
+                workspace_id=workspace_id,
+                event_type="VALIDATION",
+                title="Validation Complete",
+                summary=f"{len(validation_result.warnings)} warning(s) detected.",
             )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
             self._log_stage_complete(stage, workspace_id)
 
             stage = "assembly"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             workspace = self.assembler.assemble(
                 workspace_id=workspace_id,
                 transcript=transcript,
@@ -222,9 +287,17 @@ class PlannerPipelineOrchestrator:
                 validation_result=validation_result,
                 reasoning_events=reasoning_events,
             )
+            self._emit_stage_completed(event_sink, workspace_id, stage)
+            self._emit(
+                event_sink,
+                "workspace.assembled",
+                {"workspace_id": workspace_id, "status": "assembled"},
+                workspace_id,
+            )
             self._log_stage_complete(stage, workspace_id)
 
             stage = "persistence"
+            self._emit_stage_started(event_sink, workspace_id, stage)
             try:
                 self.storage_service.save_workspace(workspace)
             except WorkspacePersistenceError as error:
@@ -234,18 +307,64 @@ class PlannerPipelineOrchestrator:
                     error,
                     exc_info=True,
                 )
-                raise PipelineStageError(
+                stage_error = PipelineStageError(
                     stage="persistence",
                     code="WORKSPACE_PERSISTENCE_FAILED",
                     detail="Workspace was generated but could not be persisted.",
-                ) from error
+                )
+                self._emit_checkpoint_failed(event_sink, workspace_id, stage_error)
+                raise stage_error from error
+            self._emit_stage_completed(event_sink, workspace_id, stage)
+            self._emit(
+                event_sink,
+                "workspace.persisted",
+                {"workspace_id": workspace_id, "status": "persisted"},
+                workspace_id,
+            )
             logger.info("Workspace persisted - workspace_id=%s", workspace_id)
+            self._emit(
+                event_sink,
+                "workspace.updated",
+                {"workspace": workspace.model_dump(mode="json")},
+                workspace_id,
+            )
+            self._emit(
+                event_sink,
+                "workflow.completed",
+                {
+                    "workspace_id": workspace_id,
+                    "progress": get_stage_progress("", "workflow.completed"),
+                },
+                workspace_id,
+            )
             logger.info("Pipeline complete - workspace_id=%s", workspace_id)
             return workspace
-        except PipelineStageError:
+        except PipelineStageError as error:
+            self._emit(
+                event_sink,
+                "workflow.failed",
+                {
+                    "workspace_id": workspace_id,
+                    "stage": error.stage,
+                    "code": error.code,
+                    "message": error.detail,
+                },
+                workspace_id,
+            )
             raise
         except Exception as error:
             logger.error("Stage failed - stage=%s error=%s", stage, error, exc_info=True)
+            self._emit(
+                event_sink,
+                "workflow.failed",
+                {
+                    "workspace_id": workspace_id,
+                    "stage": stage,
+                    "code": "PIPELINE_UNEXPECTED_ERROR",
+                    "message": f"Pipeline failed during {stage}.",
+                },
+                workspace_id,
+            )
             raise PipelineError(
                 detail=f"Pipeline failed during {stage}.",
                 stage=stage,
@@ -434,6 +553,117 @@ class PlannerPipelineOrchestrator:
             workspace_id,
         )
 
+    def _append_reasoning_event(
+        self,
+        reasoning_events: list[ReasoningEventSchema],
+        event_sink: StreamEventSink | None,
+        workspace_id: str,
+        event_type: str,
+        title: str,
+        summary: str,
+    ) -> None:
+        event = _reasoning_event(
+            event_type=event_type,
+            title=title,
+            summary=summary,
+        )
+        reasoning_events.append(event)
+        self._emit(
+            event_sink,
+            "reasoning.generated",
+            {
+                "workspace_id": workspace_id,
+                "reasoning": event.model_dump(mode="json"),
+            },
+            workspace_id,
+        )
+
+    def _emit_stage_started(
+        self,
+        event_sink: StreamEventSink | None,
+        workspace_id: str,
+        stage: str,
+    ) -> None:
+        self._emit(
+            event_sink,
+            "stage.started",
+            {
+                "workspace_id": workspace_id,
+                "stage": stage,
+                "label": _stage_label(stage, "started"),
+                "progress": get_stage_progress(stage, "started"),
+            },
+            workspace_id,
+        )
+
+    def _emit_stage_completed(
+        self,
+        event_sink: StreamEventSink | None,
+        workspace_id: str,
+        stage: str,
+    ) -> None:
+        self._emit(
+            event_sink,
+            "stage.completed",
+            {
+                "workspace_id": workspace_id,
+                "stage": stage,
+                "label": _stage_label(stage, "completed"),
+                "progress": get_stage_progress(stage, "completed"),
+            },
+            workspace_id,
+        )
+
+    def _emit_checkpoint_passed(
+        self,
+        event_sink: StreamEventSink | None,
+        workspace_id: str,
+        stage: str,
+        code: str,
+        message: str,
+    ) -> None:
+        self._emit(
+            event_sink,
+            "checkpoint.passed",
+            {
+                "workspace_id": workspace_id,
+                "stage": stage,
+                "code": code,
+                "status": "passed",
+                "message": message,
+            },
+            workspace_id,
+        )
+
+    def _emit_checkpoint_failed(
+        self,
+        event_sink: StreamEventSink | None,
+        workspace_id: str,
+        error: PipelineStageError,
+    ) -> None:
+        self._emit(
+            event_sink,
+            "checkpoint.failed",
+            {
+                "workspace_id": workspace_id,
+                "stage": error.stage,
+                "code": error.code,
+                "status": "failed",
+                "message": error.detail,
+            },
+            workspace_id,
+        )
+
+    def _emit(
+        self,
+        event_sink: StreamEventSink | None,
+        event: str,
+        payload: dict[str, Any],
+        workspace_id: str | None,
+    ) -> None:
+        if event_sink is not None:
+            event_sink(event, payload, workspace_id)
+
 
 def _reasoning_event(
     event_type: str,
@@ -456,3 +686,25 @@ def _evaluation_summary(evaluation_result: EvaluationResult) -> EvaluationSummar
         sprint_balance=evaluation_result.sprint_balance.score,
         workload_distribution=evaluation_result.workload_distribution.score,
     )
+
+
+def _stage_label(stage: str, status: str) -> str:
+    labels = {
+        ("clarification", "started"): "Analyzing transcript",
+        ("clarification", "completed"): "Transcript analysis complete",
+        ("planner", "started"): "Generating sprint plan",
+        ("planner", "completed"): "Sprint plan generated",
+        ("retrieval", "started"): "Retrieving employee candidates",
+        ("retrieval", "completed"): "Employee candidates retrieved",
+        ("assignment", "started"): "Assigning tasks",
+        ("assignment", "completed"): "Tasks assigned",
+        ("evaluation", "started"): "Evaluating plan quality",
+        ("evaluation", "completed"): "Plan evaluation complete",
+        ("validation", "started"): "Validating planning risks",
+        ("validation", "completed"): "Validation complete",
+        ("assembly", "started"): "Assembling workspace",
+        ("assembly", "completed"): "Workspace assembled",
+        ("persistence", "started"): "Persisting workspace",
+        ("persistence", "completed"): "Workspace persisted",
+    }
+    return labels.get((stage, status), stage)
