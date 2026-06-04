@@ -1,7 +1,11 @@
-import { Bot, Download } from 'lucide-react'
+import { Bot, Download, Users } from 'lucide-react'
 import { useWorkspace } from '../hooks/useWorkspace'
 
-export default function TopBar() {
+interface TopBarProps {
+  onManageEmployees: () => void
+}
+
+export default function TopBar({ onManageEmployees }: TopBarProps) {
   const { workflow } = useWorkspace()
 
   return (
@@ -20,6 +24,14 @@ export default function TopBar() {
         <div className="rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-medium text-slate-200 shadow-sm shadow-slate-950/40">
           {workflow.status === 'idle' ? 'Planning Ready' : workflow.status}
         </div>
+        <button
+          className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-600"
+          type="button"
+          onClick={onManageEmployees}
+        >
+          <Users className="h-4 w-4" />
+          Manage Employees
+        </button>
         <button
           disabled
           className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-400 transition hover:border-slate-600"
