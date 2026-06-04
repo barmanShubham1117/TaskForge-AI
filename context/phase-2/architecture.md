@@ -463,24 +463,39 @@ into structured operation payloads.
 
 # Self-Healing Architecture
 
-The system uses deterministic repair workflows.
+The system uses deterministic, user-applied repair workflows.
 
 Examples:
 
 ```txt
 IF assignment_confidence < threshold
-→ rerank employees
+→ propose assignment rerank
 
 IF sprint overload detected
-→ rebalance sprint
+→ propose sprint rebalance
 
 IF dependency missing
-→ regenerate ordering
+→ propose dependency repair
 ```
+
+Repair candidates are detected from persisted workspace warnings,
+evaluation thresholds, and workspace structure. Applying a repair:
+- validates the requested repair payload,
+- performs a localized backend mutation,
+- appends repair history and a safe reasoning summary,
+- refreshes evaluation and validation outputs,
+- persists the updated workspace,
+- and returns the updated workspace state.
+
+Repair API routes:
+- `GET /api/workspace/{workspace_id}/repairs`
+- `POST /api/workspace/{workspace_id}/repair`
 
 The system intentionally avoids:
 - autonomous recursive AI repair loops,
 - agentic self-reflection systems,
+- hidden repair execution,
+- frontend-only repair mutation,
 - and uncontrolled regeneration.
 
 ---

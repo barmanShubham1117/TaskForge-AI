@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Frontend SSE consumption is implemented; controlled repair workflow remains intentionally deferred
+- Self-Healing Planning repair workflow is implemented; Conversational Sprint Editing remains next
 
 ---
 
@@ -116,16 +116,24 @@
 - Frontend left sidebar now lists saved workspaces and hydrates selected workspaces through the existing Get Workspace API
 - API contract documentation updated with the workspace listing contract
 - Focused workspace backend tests and frontend production build verified after workspace listing implementation
+- Conversational Sprint Editing feature spec added under `context/phase-2/feature-specs/18_conversational_sprint_editing.md`
+- Self-Healing Planning feature spec added under `context/phase-2/feature-specs/19_self_healing_planning.md`
+- Self-Healing Planning repair models, candidate detection, validation, localized repair engine, and workspace adapters added
+- Repair pipeline and `GET /api/workspace/{workspace_id}/repairs` / `POST /api/workspace/{workspace_id}/repair` routes added
+- Frontend repair API service, repair hooks, and right-sidebar repair actions panel added
+- Repair backend unit and orchestration coverage added under `tests/repair/` and `tests/orchestration/`
 
 ---
 
 ## In Progress
-- Controlled repair workflow implementation remains intentionally deferred
+- Conversational Sprint Editing implementation is ready for the next bounded workflow slice
 
 ---
 
 ## Next Up
-- Controlled repair workflow implementation remains deferred until streaming observability is reviewed
+- Implement Conversational Sprint Editing backend operation contracts, deterministic parser, operation validator, operation engine, edit pipeline, API route, and focused tests
+- Implement Conversational Sprint Editing frontend service, hook, compact left-sidebar edit composer, operation feedback, and production build verification
+- Review Self-Healing Planning behavior against live persisted workspaces after Conversational Sprint Editing lands
 
 ---
 
@@ -254,3 +262,17 @@
 - Verified workspace backend suite on 2026-06-04: 67 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI is not installed.
 - Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
 - Full backend pytest was run on 2026-06-04: 268 passed, 3 skipped, 3 failed. The failures are existing validation expectations in `tests/validation/test_low_confidence_assignment.py` and `tests/validation/test_validation_engine.py`, unrelated to workspace listing.
+- Added Task 18 Conversational Sprint Editing feature spec on 2026-06-04.
+- The spec defines deterministic operation-based editing for `MOVE_TASK`, `CHANGE_ASSIGNEE`, `CHANGE_PRIORITY`, `SPLIT_TASK`, and deferred `REGENERATE_SPRINT` intent handling.
+- The spec keeps workspace state authoritative, requires backend-only mutation, refreshes evaluation and warnings after successful edits, and defers voice editing, regeneration, repair execution, and frontend-only optimistic mutation.
+- Added Task 19 Self-Healing Planning feature spec on 2026-06-04.
+- The spec defines threshold-triggered repair candidates, explicit user-applied repair execution, deterministic repair actions for assignment reranking, sprint rebalance, dependency repair, QA ownership, and review-required annotations.
+- The spec keeps repair workflows localized, observable, backend-owned, append-only in repair history, and explicitly excludes autonomous repair loops, hidden repair execution, full workspace regeneration, and frontend-only mutation.
+- Implemented Task 19 Self-Healing Planning on 2026-06-04.
+- Added repair candidate detection from warnings/evaluation thresholds, repair request validation, localized mutation handlers, evaluation/validation refresh adapters, and persisted repair history updates.
+- Added non-streaming repair API routes for listing repair candidates and applying one validated repair at a time.
+- Added frontend repair actions panel, typed repair API client, candidate loading hook, and apply-repair hook that hydrates workspace state only from backend responses.
+- Updated architecture and API contract documentation for user-applied repair workflows.
+- Verified focused repair backend tests on 2026-06-04: 13 passed.
+- Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Full backend pytest was run on 2026-06-04 after self-healing implementation: 281 passed, 3 skipped, 3 failed. The failures are the existing low-confidence validation expectations in `tests/validation/test_low_confidence_assignment.py` and `tests/validation/test_validation_engine.py`.

@@ -13,6 +13,7 @@ from app.config import settings
 from app.api.clarification import router as clarification_router
 from app.api.plan import router as plan_router
 from app.api.plan_stream import router as plan_stream_router
+from app.api.repair import router as repair_router
 from integrations.trello_service import TrelloService
 from utils.logger import get_logger
 from rag.ingest import IngestionPipeline
@@ -62,6 +63,7 @@ app.add_middleware(
 app.include_router(plan_router, prefix="/api")
 app.include_router(plan_stream_router, prefix="/api")
 app.include_router(clarification_router, prefix="/api")
+app.include_router(repair_router, prefix="/api")
 
 
 class AddEmployeeRequest(BaseModel):

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import TranscriptInput from '../../components/workspace/TranscriptInput'
 import ReasoningTimeline from '../../components/workspace/ReasoningTimeline'
 import SprintBoard from '../../components/workspace/SprintBoard'
@@ -33,6 +33,22 @@ export default function WorkspacePanel() {
 
   const isClarifying = clarificationStatus === 'analyzing'
   const isBusy = isGenerating || workflow.status === 'hydrating' || isClarifying
+
+  useEffect(() => {
+    if (!workspace) {
+      return
+    }
+
+    const persistedTranscript = workspace.transcript.text
+    if (typeof persistedTranscript !== 'string') {
+      return
+    }
+
+    setTranscript(persistedTranscript)
+    setClarificationStatus('idle')
+    setClarificationQuestions([])
+    setClarificationError(null)
+  }, [workspace?.workspace_id])
 
   const statusCopy = useMemo(() => {
     if (workflow.status === 'hydrating') {

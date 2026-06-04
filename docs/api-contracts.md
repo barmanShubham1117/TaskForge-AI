@@ -139,6 +139,86 @@ Response:
 }
 ```
 
+## GET /workspace/{id}/repairs
+
+Returns deterministic repair candidates for a persisted workspace. Candidates are
+derived from warnings, evaluation thresholds, and workspace structure. This route
+does not mutate workspace state.
+
+Response:
+
+```json
+{
+  "success": true,
+  "workspace_id": "string",
+  "repairs": [
+    {
+      "repair_id": "repair-task-1-assignment",
+      "repair_type": "RERANK_ASSIGNMENT",
+      "severity": "warning",
+      "target": {
+        "task_id": "task-1",
+        "sprint_id": "sprint-1"
+      },
+      "triggered_by": ["LOW_CONFIDENCE_ASSIGNMENT"],
+      "title": "Improve assignment for Build API",
+      "summary": "Rerank this task against employee profiles using deterministic profile matching.",
+      "estimated_impact": {
+        "warnings_may_resolve": ["LOW_CONFIDENCE_ASSIGNMENT"]
+      },
+      "requires_confirmation": false
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "metadata": {
+    "evaluation_refreshed": false,
+    "validation_refreshed": false,
+    "repair_count": 1
+  }
+}
+```
+
+## POST /workspace/{id}/repair
+
+Applies one validated, localized repair to a persisted workspace. The backend owns
+all mutation, appends repair history, refreshes evaluation and warnings, persists
+the updated workspace, and returns the updated `WorkspaceState`.
+
+Request:
+
+```json
+{
+  "repair_type": "RERANK_ASSIGNMENT",
+  "repair_id": "repair-task-1-assignment",
+  "target": {
+    "task_id": "task-1"
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "workspace": { /* WorkspaceState */ },
+  "repair_action": {
+    "repair_id": "repair-task-1-assignment",
+    "action_type": "RERANK_ASSIGNMENT",
+    "reason": "Updated assignment for task-1 using deterministic profile matching.",
+    "affected_entities": ["task-1", "employee-1"]
+  },
+  "warnings": [],
+  "errors": [],
+  "metadata": {
+    "repair_status": "applied",
+    "evaluation_refreshed": true,
+    "validation_refreshed": true
+  }
+}
+```
+
 ## POST /export/trello
 
 Request:

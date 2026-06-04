@@ -1,5 +1,6 @@
 import ConfidenceWidget from '../components/metrics/ConfidenceWidget'
 import EvaluationWidget from '../components/metrics/EvaluationWidget'
+import RepairActionsPanel from '../components/warnings/RepairActionsPanel'
 import WarningsWidget from '../components/warnings/WarningsWidget'
 import WorkspaceStatsWidget from '../components/metrics/WorkspaceStatsWidget'
 
@@ -10,6 +11,7 @@ export default function RightSidebar() {
         <div className="flex h-full flex-col gap-4 overflow-y-auto pr-2 scrollbar-hidden">
           <ConfidenceWidget />
           <EvaluationWidget />
+          <RepairActionsPanel />
           <WarningsWidget />
           <WorkspaceStatsWidget />
         </div>

@@ -8,6 +8,7 @@ import type { WorkspaceMetadata } from './WorkspaceMetadata'
 
 export interface WorkspaceState {
   workspace_id: string;
+  transcript: Record<string, unknown>;
   plan: SprintPlan;
   evaluation: EvaluationSummary;
   warnings: Warning[];

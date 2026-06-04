@@ -129,6 +129,7 @@ export const isWorkspaceState = (value: unknown): value is WorkspaceState => {
 
   return (
     typeof value.workspace_id === 'string' &&
+    isRecord(value.transcript) &&
     isRecord(value.plan) &&
     Array.isArray(value.plan.sprints) &&
     isRecord(value.evaluation) &&
@@ -197,4 +198,3 @@ export const isStreamEventEnvelope = (value: unknown): value is StreamEventEnvel
 
   return isValidPayloadForEvent(value.event, value.payload)
 }
-
