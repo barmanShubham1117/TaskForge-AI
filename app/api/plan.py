@@ -12,6 +12,7 @@ from models.api.api_models import (
     GeneratePlanRequest,
     GeneratePlanResponse,
     GetWorkspaceResponse,
+    ListWorkspacesResponse,
 )
 from services.llm_service import LLMService
 from services.workspace.repository import WorkspacePersistenceError
@@ -86,6 +87,28 @@ async def get_workspace(workspace_id: str) -> GetWorkspaceResponse | JSONRespons
     if workspace is None:
         raise HTTPException(status_code=404, detail="Workspace not found")
     return GetWorkspaceResponse(workspace=workspace)
+
+
+@router.get("/workspaces", response_model=ListWorkspacesResponse)
+async def list_workspaces() -> ListWorkspacesResponse | JSONResponse:
+    retrieval = WorkspaceRetrievalService(repository=SqliteWorkspaceRepository())
+    try:
+        workspaces = retrieval.list_workspaces()
+    except WorkspacePersistenceError as error:
+        logger.error(
+            "Workspace summaries could not be loaded: %s",
+            error,
+            exc_info=True,
+        )
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": "WorkspaceListFailed",
+                "message": "Workspace summaries could not be loaded.",
+                "code": "WORKSPACE_LIST_FAILED",
+            },
+        )
+    return ListWorkspacesResponse(workspaces=workspaces, total=len(workspaces))
 
 
 def _pipeline_error_response(error: PipelineError) -> JSONResponse:

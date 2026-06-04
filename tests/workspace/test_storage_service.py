@@ -27,6 +27,9 @@ class FakeWorkspaceRepository(WorkspaceRepository):
     def exists(self, workspace_id):
         return False
 
+    def list(self):
+        return []
+
 
 def test_save_workspace_delegates_to_repository(minimal_workspace_state):
     repository = FakeWorkspaceRepository()

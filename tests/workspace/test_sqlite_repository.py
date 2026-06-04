@@ -90,6 +90,42 @@ def test_exists_returns_false_for_missing_workspace(tmp_path):
     assert repository.exists("missing") is False
 
 
+def test_list_returns_empty_for_no_workspaces(tmp_path):
+    repository = _repository(tmp_path)
+
+    assert repository.list() == []
+
+
+def test_list_returns_summaries_ordered_by_updated_at(
+    tmp_path, minimal_workspace_state, populated_workspace_state
+):
+    repository = _repository(tmp_path)
+    repository.save(minimal_workspace_state)
+    repository.save(populated_workspace_state)
+
+    summaries = repository.list()
+
+    assert [summary.workspace_id for summary in summaries] == ["ws-002", "ws-001"]
+    assert summaries[0].workspace_name == "Login Feature"
+    assert summaries[0].project_name == "Auth Project"
+    assert summaries[0].created_at == "2026-06-02T09:00:00Z"
+    assert summaries[0].updated_at == "2026-06-02T10:00:00Z"
+    assert summaries[0].status_phase == "complete"
+
+
+def test_list_summary_counts_sprints_tasks_and_warnings(
+    tmp_path, populated_workspace_state
+):
+    repository = _repository(tmp_path)
+    repository.save(populated_workspace_state)
+
+    summary = repository.list()[0]
+
+    assert summary.sprint_count == 1
+    assert summary.task_count == 1
+    assert summary.warning_count == 1
+
+
 def test_round_trip_preserves_workspace_id(tmp_path, populated_workspace_state):
     repository = _repository(tmp_path)
     repository.save(populated_workspace_state)

@@ -94,6 +94,32 @@ Response:
 }
 ```
 
+## GET /workspaces
+
+Returns minimal persisted workspace summaries for workspace selection.
+Clients should call `GET /workspace/{id}` to hydrate the full selected workspace.
+
+Response:
+
+```json
+{
+  "workspaces": [
+    {
+      "workspace_id": "string",
+      "workspace_name": "string | null",
+      "project_name": "string",
+      "created_at": "string | null",
+      "updated_at": "string | null",
+      "status_phase": "complete",
+      "sprint_count": 2,
+      "task_count": 14,
+      "warning_count": 1
+    }
+  ],
+  "total": 1
+}
+```
+
 ## POST /operations
 
 Request:

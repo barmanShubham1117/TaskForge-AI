@@ -110,6 +110,12 @@
 - Frontend generation now lets users answer clarification questions or skip them before continuing to SSE sprint planning
 - API contract documentation updated with optional clarification preflight contract
 - Focused clarification backend tests and frontend production build verified after optional clarification workflow
+- Workspace Listing and Frontend Get Workspace Integration feature spec added under `context/phase-2/feature-specs/17_workspace_listing_and_frontend_get_workspace_integration.md`
+- `GET /api/workspaces` added to expose minimal persisted workspace summaries backed by the existing workspace repository boundary
+- SQLite and JSON workspace repositories now support lightweight summary listing while preserving full workspace hydration through `GET /api/workspace/{workspace_id}`
+- Frontend left sidebar now lists saved workspaces and hydrates selected workspaces through the existing Get Workspace API
+- API contract documentation updated with the workspace listing contract
+- Focused workspace backend tests and frontend production build verified after workspace listing implementation
 
 ---
 
@@ -242,3 +248,9 @@
 - Updated `docs/api-contracts.md` with the optional `POST /clarification` contract.
 - Verified clarification backend suite on 2026-06-04: 14 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI route test dependencies are skipped.
 - Verified frontend `npm run build` on 2026-06-04. Build passed with one existing generated CSS optimizer warning.
+- Added Task 17 Workspace Listing and Frontend Get Workspace Integration feature spec on 2026-06-04.
+- Implemented `WorkspaceSummarySchema`, repository-level summary listing, SQLite and JSON listing implementations, retrieval service pass-through, and `GET /api/workspaces`.
+- Frontend `workspaceApi` now validates workspace summary list responses, and `LeftSidebar` renders persisted workspace shortcuts with selected-workspace hydration via `GET /api/workspace/{workspace_id}`.
+- Verified workspace backend suite on 2026-06-04: 67 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI is not installed.
+- Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Full backend pytest was run on 2026-06-04: 268 passed, 3 skipped, 3 failed. The failures are existing validation expectations in `tests/validation/test_low_confidence_assignment.py` and `tests/validation/test_validation_engine.py`, unrelated to workspace listing.

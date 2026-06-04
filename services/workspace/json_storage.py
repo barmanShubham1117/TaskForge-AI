@@ -4,8 +4,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from models.workspace.workspace_state_schema import WorkspaceStateSchema
+from models.workspace.workspace_state_schema import (
+    WorkspaceStateSchema,
+    WorkspaceSummarySchema,
+)
 from services.workspace.repository import WorkspacePersistenceError, WorkspaceRepository
+from services.workspace.summaries import build_workspace_summary
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -82,6 +86,40 @@ class JsonWorkspaceStorage(WorkspaceRepository):
                 f"Failed to check workspace {workspace_id} existence: {error}"
             ) from error
 
+    def list(self) -> list[WorkspaceSummarySchema]:
+        try:
+            paths = sorted(
+                self._dir.glob("*.json"),
+                key=lambda path: path.stat().st_mtime,
+                reverse=True,
+            )
+            summaries = []
+            for path in paths:
+                workspace_id = path.stem
+                state = self.load(workspace_id)
+                if state is None:
+                    continue
+                modified_at = _timestamp_from_file(path)
+                summaries.append(
+                    build_workspace_summary(
+                        state,
+                        created_at=modified_at,
+                        updated_at=modified_at,
+                    )
+                )
+            return summaries
+        except WorkspacePersistenceError:
+            raise
+        except Exception as error:
+            logger.error(
+                "Failed to list workspace summaries: %s",
+                error,
+                exc_info=True,
+            )
+            raise WorkspacePersistenceError(
+                f"Failed to list workspace summaries: {error}"
+            ) from error
+
     def _write_state(
         self, path: Path, state: WorkspaceStateSchema, action: str
     ) -> None:
@@ -103,3 +141,12 @@ class JsonWorkspaceStorage(WorkspaceRepository):
 
 def _model_dump_json_safe(state: WorkspaceStateSchema) -> dict[str, Any]:
     return state.model_dump(mode="json")
+
+
+def _timestamp_from_file(path: Path) -> str:
+    from datetime import datetime, timezone
+
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat().replace(
+        "+00:00",
+        "Z",
+    )

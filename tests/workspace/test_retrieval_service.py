@@ -8,6 +8,8 @@ class FakeWorkspaceRepository(WorkspaceRepository):
         self.exists_id = None
         self.state = None
         self.exists_result = False
+        self.list_called = False
+        self.summaries = []
 
     def save(self, state):
         pass
@@ -22,6 +24,10 @@ class FakeWorkspaceRepository(WorkspaceRepository):
     def exists(self, workspace_id):
         self.exists_id = workspace_id
         return self.exists_result
+
+    def list(self):
+        self.list_called = True
+        return self.summaries
 
 
 def test_get_workspace_returns_state_by_id(
@@ -70,3 +76,14 @@ def test_workspace_exists_delegates_to_repository():
 
     assert exists is True
     assert repository.exists_id == "ws-001"
+
+
+def test_list_workspaces_delegates_to_repository():
+    repository = FakeWorkspaceRepository()
+    repository.summaries = ["summary"]
+    service = WorkspaceRetrievalService(repository=repository)
+
+    summaries = service.list_workspaces()
+
+    assert summaries == ["summary"]
+    assert repository.list_called is True

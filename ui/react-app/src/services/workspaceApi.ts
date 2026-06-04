@@ -4,6 +4,8 @@ import type {
   GeneratePlanRequest,
   GeneratePlanResponse,
   GetWorkspaceResponse,
+  ListWorkspacesResponse,
+  WorkspaceSummary,
 } from '../types/api'
 import { isWorkspaceState } from '../types/streaming'
 
@@ -57,6 +59,35 @@ const assertWorkspaceResponse = (value: unknown): GeneratePlanResponse => {
   return { workspace: value.workspace }
 }
 
+const isWorkspaceSummary = (value: unknown): value is WorkspaceSummary =>
+  isRecord(value) &&
+  typeof value.workspace_id === 'string' &&
+  (value.workspace_name === null || typeof value.workspace_name === 'string') &&
+  typeof value.project_name === 'string' &&
+  (value.created_at === null || typeof value.created_at === 'string') &&
+  (value.updated_at === null || typeof value.updated_at === 'string') &&
+  typeof value.status_phase === 'string' &&
+  typeof value.sprint_count === 'number' &&
+  typeof value.task_count === 'number' &&
+  typeof value.warning_count === 'number'
+
+const assertListWorkspacesResponse = (value: unknown): ListWorkspacesResponse => {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value.workspaces) ||
+    !value.workspaces.every(isWorkspaceSummary) ||
+    typeof value.total !== 'number'
+  ) {
+    throw new ApiClientError(
+      'Response did not include valid workspace summaries.',
+      0,
+      'INVALID_WORKSPACE_LIST_RESPONSE',
+    )
+  }
+
+  return { workspaces: value.workspaces, total: value.total }
+}
+
 export async function generatePlan(
   request: GeneratePlanRequest,
   signal?: AbortSignal,
@@ -91,4 +122,17 @@ export async function getWorkspace(
   }
 
   return assertWorkspaceResponse(await parseJson(response))
+}
+
+export async function listWorkspaces(signal?: AbortSignal): Promise<ListWorkspacesResponse> {
+  const response = await fetch(buildApiUrl('/workspaces'), {
+    method: 'GET',
+    signal,
+  })
+
+  if (!response.ok) {
+    throw await parseError(response)
+  }
+
+  return assertListWorkspacesResponse(await parseJson(response))
 }

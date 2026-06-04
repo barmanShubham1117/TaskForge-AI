@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from models.workspace.workspace_state_schema import WorkspaceStateSchema
+from models.workspace.workspace_state_schema import WorkspaceSummarySchema
 from services.workspace.db_init import initialize_database
 from services.workspace.repository import WorkspacePersistenceError, WorkspaceRepository
 from services.workspace.serializers import deserialize, serialize
+from services.workspace.summaries import build_workspace_summary
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -125,6 +127,39 @@ class SqliteWorkspaceRepository(WorkspaceRepository):
             raise WorkspacePersistenceError(
                 f"Failed to check workspace {workspace_id} existence: {error}"
             ) from error
+
+    def list(self) -> list[WorkspaceSummarySchema]:
+        try:
+            logger.info("Listing workspace summaries.")
+            with self._connect() as connection:
+                rows = connection.execute(
+                    """
+                    SELECT workspace_id, state_json, created_at, updated_at
+                    FROM workspaces
+                    ORDER BY updated_at DESC
+                    """
+                ).fetchall()
+        except sqlite3.Error as error:
+            logger.error(
+                "Failed to list workspace summaries: %s",
+                error,
+                exc_info=True,
+            )
+            raise WorkspacePersistenceError(
+                f"Failed to list workspace summaries: {error}"
+            ) from error
+
+        summaries = []
+        for workspace_id, state_json, created_at, updated_at in rows:
+            state = deserialize(state_json, workspace_id)
+            summaries.append(
+                build_workspace_summary(
+                    state,
+                    created_at=created_at,
+                    updated_at=updated_at,
+                )
+            )
+        return summaries
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self._db_path, isolation_level=None)

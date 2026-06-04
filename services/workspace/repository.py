@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from models.workspace.workspace_state_schema import WorkspaceStateSchema
+from models.workspace.workspace_state_schema import (
+    WorkspaceStateSchema,
+    WorkspaceSummarySchema,
+)
 
 
 class WorkspacePersistenceError(Exception):
@@ -25,3 +28,7 @@ class WorkspaceRepository(ABC):
     @abstractmethod
     def exists(self, workspace_id: str) -> bool:
         """Return whether a workspace state exists."""
+
+    @abstractmethod
+    def list(self) -> list[WorkspaceSummarySchema]:
+        """Return lightweight workspace summaries ordered newest first."""

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Any
 
@@ -5,6 +7,7 @@ from pydantic import BaseModel, field_validator
 
 from models.workspace.workspace_state import WorkspaceState
 from models.workspace.workspace_state_schema import WorkspaceStateSchema
+from models.workspace.workspace_state_schema import WorkspaceSummarySchema
 
 
 class GeneratePlanRequest(BaseModel):
@@ -24,6 +27,11 @@ class GeneratePlanResponse(BaseModel):
 
 class GetWorkspaceResponse(BaseModel):
     workspace: WorkspaceStateSchema
+
+
+class ListWorkspacesResponse(BaseModel):
+    workspaces: list[WorkspaceSummarySchema]
+    total: int
 
 
 class ClarificationQuestionResponse(BaseModel):

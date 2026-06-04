@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from models.workspace.workspace_state_schema import WorkspaceStateSchema
+from models.workspace.workspace_state_schema import (
+    WorkspaceStateSchema,
+    WorkspaceSummarySchema,
+)
 from services.workspace.repository import WorkspaceRepository
 from utils.logger import get_logger
 
@@ -20,3 +23,7 @@ class WorkspaceRetrievalService:
 
     def workspace_exists(self, workspace_id: str) -> bool:
         return self._repository.exists(workspace_id)
+
+    def list_workspaces(self) -> list[WorkspaceSummarySchema]:
+        logger.info("Listing workspace summaries")
+        return self._repository.list()

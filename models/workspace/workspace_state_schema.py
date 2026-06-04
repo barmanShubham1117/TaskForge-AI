@@ -89,6 +89,18 @@ class WorkspaceStatusSchema(BaseModel):
     error_message: str | None = None
 
 
+class WorkspaceSummarySchema(BaseModel):
+    workspace_id: str
+    workspace_name: str | None = None
+    project_name: str
+    created_at: str | None = None
+    updated_at: str | None = None
+    status_phase: str
+    sprint_count: int = 0
+    task_count: int = 0
+    warning_count: int = 0
+
+
 class WorkspaceStateSchema(BaseModel):
     workspace_id: str
     metadata: WorkspaceMetadataSchema
