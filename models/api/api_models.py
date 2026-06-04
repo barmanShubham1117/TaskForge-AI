@@ -26,6 +26,17 @@ class GetWorkspaceResponse(BaseModel):
     workspace: WorkspaceStateSchema
 
 
+class ClarificationQuestionResponse(BaseModel):
+    field: str
+    question: str
+
+
+class ClarificationResponse(BaseModel):
+    missing_fields: list[str]
+    questions: list[ClarificationQuestionResponse]
+    has_gaps: bool
+
+
 @dataclass
 class PostOperationsRequest:
     workspace_id: str

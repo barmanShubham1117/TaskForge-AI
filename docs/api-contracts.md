@@ -56,6 +56,34 @@ http://localhost:5173
 http://127.0.0.1:5173
 ```
 
+## POST /clarification
+
+Analyzes a transcript for missing planning context before sprint generation.
+This route is optional for clients; users may skip answering questions and continue planning.
+
+Request:
+
+```json
+{
+  "transcript": "string"
+}
+```
+
+Response:
+
+```json
+{
+  "missing_fields": ["timeline", "priorities"],
+  "questions": [
+    {
+      "field": "timeline",
+      "question": "What is the expected delivery timeline or sprint duration for this project?"
+    }
+  ],
+  "has_gaps": true
+}
+```
+
 ## GET /workspace/{id}
 
 Response:

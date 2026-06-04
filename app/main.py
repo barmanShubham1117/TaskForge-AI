@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 from app.config import settings
+from app.api.clarification import router as clarification_router
 from app.api.plan import router as plan_router
 from app.api.plan_stream import router as plan_stream_router
 from integrations.trello_service import TrelloService
@@ -60,6 +61,7 @@ app.add_middleware(
 )
 app.include_router(plan_router, prefix="/api")
 app.include_router(plan_stream_router, prefix="/api")
+app.include_router(clarification_router, prefix="/api")
 
 
 class AddEmployeeRequest(BaseModel):

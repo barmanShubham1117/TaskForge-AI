@@ -105,6 +105,11 @@
 - Frontend evaluation metric rendering corrected for backend mixed-unit values: ratio metrics, `sprint_balance` as `0..100`, and `workload_distribution` as story-point variance
 - Warning code rendering now wraps safely in the right sidebar
 - Frontend production build verified after SSE integration
+- Optional clarification preflight added before frontend sprint generation
+- `POST /api/clarification` added to expose existing clarification artifacts before planning
+- Frontend generation now lets users answer clarification questions or skip them before continuing to SSE sprint planning
+- API contract documentation updated with optional clarification preflight contract
+- Focused clarification backend tests and frontend production build verified after optional clarification workflow
 
 ---
 
@@ -230,3 +235,10 @@
 - Added local CORS middleware in `app/main.py` for `http://localhost:5173` and `http://127.0.0.1:5173`, fixing browser preflight failures for `POST /api/generate-plan/stream`.
 - Fixed frontend evaluation display after live API payloads showed mixed-unit backend metrics.
 - Verified `npm run build` passes on 2026-06-04. `npm run lint` still fails only on pre-existing generated shadcn/ui fast-refresh export warnings in `badge.tsx` and `button.tsx`.
+- Implemented optional user clarification before sprint planning on 2026-06-04.
+- Added a thin FastAPI clarification preflight route that reuses the existing Clarification Engine and returns missing fields plus up to three questions.
+- Added typed frontend clarification API integration and a compact workspace clarification panel that appears before planning only when questions are detected.
+- Users can skip clarification and continue planning, or answer available questions and continue with those answers appended as user-provided planning context.
+- Updated `docs/api-contracts.md` with the optional `POST /clarification` contract.
+- Verified clarification backend suite on 2026-06-04: 14 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI route test dependencies are skipped.
+- Verified frontend `npm run build` on 2026-06-04. Build passed with one existing generated CSS optimizer warning.
