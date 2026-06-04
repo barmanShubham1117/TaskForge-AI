@@ -1,8 +1,8 @@
 ## Current Phase
-- In Progress
+- Complete
 
 ## Current Goal
-- Trello Export System is implemented; Conversational Sprint Editing has been removed from Phase 2 scope
+- Phase 2 delivery planning workspace completed
 
 ---
 
@@ -139,13 +139,13 @@
 ---
 
 ## In Progress
-- Phase 2 documentation is aligned around planning, evaluation, repair, employee management, and Trello export
+- None
 
 ---
 
 ## Next Up
-- Review Self-Healing Planning behavior against live persisted workspaces
-- Continue hardening Trello Export System with route-level tests once FastAPI is available in the active test environment
+- Define Phase 3 scope if the project continues beyond the completed Phase 2 workspace.
+- Optionally add route-level Trello export tests once FastAPI route-test dependencies are available in the active environment.
 
 ---
 
@@ -308,3 +308,8 @@
 - Verified frontend `npm run build` after Trello export implementation on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
 - Updated architecture and API contract docs for the repository-based Trello export workflow on 2026-06-04.
 - Stabilized saved workspace listing order on 2026-06-04 by adding a deterministic SQLite tie-breaker when workspaces share the same `updated_at` timestamp.
+- Added reusable Radix tooltip primitives and applied necessary frontend tooltips to workspace, sprint, repair, employee management, voice extraction, and Trello export controls on 2026-06-04.
+- Verified frontend `npm run build` after tooltip implementation on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Added evaluation metric and overall planning-confidence tooltips on 2026-06-04 so metric meanings are available without adding persistent sidebar text.
+- Verified frontend `npm run build` after evaluation tooltip additions on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Marked Phase 2 complete and refreshed the project README on 2026-06-04 with the completed React workspace, backend workflow, API, storage, testing, and screenshot documentation.

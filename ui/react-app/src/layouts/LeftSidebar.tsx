@@ -4,6 +4,7 @@ import { useWorkspace } from '../hooks/useWorkspace'
 import { useWorkspaceList } from '../hooks/useWorkspaceList'
 import { ApiClientError, getWorkspace } from '../services/workspaceApi'
 import type { WorkspaceState } from '../types/WorkspaceState'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../components/ui/tooltip'
 
 export default function LeftSidebar() {
   const { resetWorkspace, setWorkspace, workspace } = useWorkspace()
@@ -39,14 +40,19 @@ export default function LeftSidebar() {
   return (
     <aside className="hidden h-[calc(100vh-4rem)] min-h-[720px] min-h-0 flex-col rounded-3xl border border-slate-800 bg-slate-950/85 p-4 shadow-xl xl:flex overflow-hidden overflow-y-auto">
       <div className="mb-6">
-        <button
-          type="button"
-          onClick={resetWorkspace}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
-        >
-          <Plus className="h-4 w-4" />
-          New Plan
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={resetWorkspace}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+            >
+              <Plus className="h-4 w-4" />
+              New Plan
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Clear the active workspace and start a new plan</TooltipContent>
+        </Tooltip>
       </div>
       <div className="space-y-3 overflow-y-auto pr-1 scrollbar-hidden">
         <div className="mb-3 px-2 text-xs uppercase tracking-[0.24em] text-slate-500">Current workspace</div>
@@ -106,31 +112,35 @@ export default function LeftSidebar() {
               const title = summary.workspace_name ?? summary.project_name
 
               return (
-                <button
-                  key={summary.workspace_id}
-                  type="button"
-                  onClick={() => handleSelectWorkspace(summary.workspace_id)}
-                  className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
-                    isActive
-                      ? 'border-cyan-500/40 bg-cyan-500/10'
-                      : 'border-slate-800 bg-slate-900/70 hover:border-slate-700 hover:bg-slate-900'
-                  }`}
-                  disabled={isSelecting}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="line-clamp-2 text-sm font-semibold text-slate-100">{title}</p>
-                    {isSelecting ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" /> : null}
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                    <span>{summary.sprint_count} sprints</span>
-                    <span>{summary.task_count} tasks</span>
-                    {summary.warning_count > 0 ? <span>{summary.warning_count} warnings</span> : null}
-                  </div>
-                  <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <Clock3 className="h-3.5 w-3.5" />
-                    <span>{formatWorkspaceTimestamp(summary.updated_at)}</span>
-                  </div>
-                </button>
+                <Tooltip key={summary.workspace_id}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectWorkspace(summary.workspace_id)}
+                      className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
+                        isActive
+                          ? 'border-cyan-500/40 bg-cyan-500/10'
+                          : 'border-slate-800 bg-slate-900/70 hover:border-slate-700 hover:bg-slate-900'
+                      }`}
+                      disabled={isSelecting}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="line-clamp-2 text-sm font-semibold text-slate-100">{title}</p>
+                        {isSelecting ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-cyan-300" /> : null}
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                        <span>{summary.sprint_count} sprints</span>
+                        <span>{summary.task_count} tasks</span>
+                        {summary.warning_count > 0 ? <span>{summary.warning_count} warnings</span> : null}
+                      </div>
+                      <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+                        <Clock3 className="h-3.5 w-3.5" />
+                        <span>{formatWorkspaceTimestamp(summary.updated_at)}</span>
+                      </div>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Load this saved workspace</TooltipContent>
+                </Tooltip>
               )
             })}
           </div>

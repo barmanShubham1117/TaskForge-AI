@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import TaskCard from './TaskCard'
 import type { Sprint } from '../../types/Sprint'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 interface SprintBoardProps {
   sprints: Sprint[]
@@ -21,18 +22,24 @@ export default function SprintBoard({ sprints, isPending }: SprintBoardProps) {
         </div>
         <div className="flex flex-wrap gap-2">
           {sprints.map((sprint) => (
-            <button
-              key={sprint.sprint_id}
-              type="button"
-              onClick={() => setRequestedSprintId(sprint.sprint_id)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                sprint.sprint_id === activeSprintId
-                  ? 'bg-cyan-500 text-slate-950'
-                  : 'bg-slate-950/70 text-slate-400 hover:bg-slate-900'
-              }`}
-            >
-              {sprint.title}
-            </button>
+            <Tooltip key={sprint.sprint_id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => setRequestedSprintId(sprint.sprint_id)}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    sprint.sprint_id === activeSprintId
+                      ? 'bg-cyan-500 text-slate-950'
+                      : 'bg-slate-950/70 text-slate-400 hover:bg-slate-900'
+                  }`}
+                >
+                  {sprint.title}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>
+                View {sprint.tasks.length} tasks for {sprint.title}
+              </TooltipContent>
+            </Tooltip>
           ))}
         </div>
       </div>

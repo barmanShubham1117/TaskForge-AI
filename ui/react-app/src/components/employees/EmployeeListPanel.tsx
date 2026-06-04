@@ -2,6 +2,7 @@ import { Edit3, Eye, Search, Trash2, UserPlus } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import type { Employee } from '../../types/employee'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 interface EmployeeListPanelProps {
   employees: Employee[]
@@ -72,33 +73,48 @@ export default function EmployeeListPanel({
                   <p className="mt-1 text-xs text-slate-500">{employee.experience_years} years experience</p>
                 </button>
                 <div className="flex shrink-0 gap-1">
-                  <Button
-                    aria-label={`View ${employee.name}`}
-                    size="icon-xs"
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onSelectEmployee(employee)}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    aria-label={`Edit ${employee.name}`}
-                    size="icon-xs"
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onEditEmployee(employee)}
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </Button>
-                  <Button
-                    aria-label={`Delete ${employee.name}`}
-                    size="icon-xs"
-                    type="button"
-                    variant="ghost"
-                    onClick={() => onDeleteEmployee(employee)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        aria-label={`View ${employee.name}`}
+                        size="icon-xs"
+                        type="button"
+                        variant="ghost"
+                        onClick={() => onSelectEmployee(employee)}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>View {employee.name}</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        aria-label={`Edit ${employee.name}`}
+                        size="icon-xs"
+                        type="button"
+                        variant="ghost"
+                        onClick={() => onEditEmployee(employee)}
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Edit {employee.name}</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        aria-label={`Delete ${employee.name}`}
+                        size="icon-xs"
+                        type="button"
+                        variant="ghost"
+                        onClick={() => onDeleteEmployee(employee)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Delete {employee.name}</TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
             </article>

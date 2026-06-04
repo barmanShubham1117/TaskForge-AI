@@ -1,5 +1,6 @@
 import { Bot, Download, Users } from 'lucide-react'
 import { useWorkspace } from '../hooks/useWorkspace'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../components/ui/tooltip'
 
 interface TopBarProps {
   onManageEmployees: () => void
@@ -9,6 +10,7 @@ interface TopBarProps {
 export default function TopBar({ onExportTrello, onManageEmployees }: TopBarProps) {
   const { workflow, workspace } = useWorkspace()
   const exportDisabled = !workspace || workflow.status === 'connecting' || workflow.status === 'streaming' || workflow.status === 'hydrating'
+  const exportTooltip = workspace ? 'Export current workspace to Trello' : 'Generate or load a workspace before export'
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-slate-800 bg-slate-950/95 px-4 backdrop-blur-xl xl:px-8">
@@ -34,16 +36,22 @@ export default function TopBar({ onExportTrello, onManageEmployees }: TopBarProp
           <Users className="h-4 w-4" />
           Manage Employees
         </button>
-        <button
-          disabled={exportDisabled}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-400 transition hover:border-slate-600"
-          title={workspace ? 'Export current workspace to Trello' : 'Generate or load a workspace before export'}
-          type="button"
-          onClick={onExportTrello}
-        >
-          <Download className="h-4 w-4" />
-          Export
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex rounded-full">
+              <button
+                disabled={exportDisabled}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-400 transition hover:border-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
+                type="button"
+                onClick={onExportTrello}
+              >
+                <Download className="h-4 w-4" />
+                Export
+              </button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{exportTooltip}</TooltipContent>
+        </Tooltip>
       </div>
     </header>
   )

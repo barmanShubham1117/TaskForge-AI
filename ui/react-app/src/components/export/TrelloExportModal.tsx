@@ -4,6 +4,7 @@ import { useTrelloExport } from '../../hooks/useTrelloExport'
 import { useWorkspace } from '../../hooks/useWorkspace'
 import type { TrelloExportOptions, TrelloExportRequest } from '../../types/export'
 import { Button } from '../ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 interface TrelloExportModalProps {
   open: boolean
@@ -46,6 +47,7 @@ export default function TrelloExportModal({ open, onClose }: TrelloExportModalPr
 
   const canSubmit = Boolean(workspace && apiKey.trim() && token.trim() && !exportFlow.isBusy)
   const preview = exportFlow.state.validation?.data?.preview
+  const submitTooltip = workspace ? 'Enter Trello credentials to continue' : 'Generate or load a workspace before export'
 
   useEffect(() => {
     if (!open) {
@@ -79,9 +81,14 @@ export default function TrelloExportModal({ open, onClose }: TrelloExportModalPr
             <h2 className="text-lg font-semibold text-slate-100">Export to Trello</h2>
             <p className="text-sm text-slate-400">Create a Trello board from the current delivery plan.</p>
           </div>
-          <Button aria-label="Close Trello export" size="icon" type="button" variant="ghost" onClick={close}>
-            <XCircle className="h-5 w-5" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button aria-label="Close Trello export" size="icon" type="button" variant="ghost" onClick={close}>
+                <XCircle className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Close Trello export</TooltipContent>
+          </Tooltip>
         </header>
 
         <main className="space-y-5 overflow-y-auto p-5">
@@ -197,16 +204,32 @@ export default function TrelloExportModal({ open, onClose }: TrelloExportModalPr
           <Button type="button" variant="ghost" onClick={close}>
             Close
           </Button>
-          <Button disabled={!canSubmit} type="button" variant="secondary" onClick={() => void exportFlow.validate(request)}>
-            Validate
-          </Button>
-          <Button
-            disabled={!canSubmit || exportFlow.state.status !== 'ready'}
-            type="button"
-            onClick={() => void exportFlow.start(request)}
-          >
-            Export Board
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex rounded-lg">
+                <Button disabled={!canSubmit} type="button" variant="secondary" onClick={() => void exportFlow.validate(request)}>
+                  Validate
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{canSubmit ? 'Preview board, lists, and cards before export' : submitTooltip}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex rounded-lg">
+                <Button
+                  disabled={!canSubmit || exportFlow.state.status !== 'ready'}
+                  type="button"
+                  onClick={() => void exportFlow.start(request)}
+                >
+                  Export Board
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {exportFlow.state.status === 'ready' ? 'Create the Trello board now' : 'Validate the export before creating a board'}
+            </TooltipContent>
+          </Tooltip>
         </footer>
       </section>
     </div>

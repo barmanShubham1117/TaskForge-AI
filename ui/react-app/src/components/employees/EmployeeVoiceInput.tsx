@@ -2,6 +2,7 @@ import { Mic, MicOff, Sparkles, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button } from '../ui/button'
 import { Textarea } from '../ui/textarea'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { extractEmployeeFromTranscript } from '../../services/employees/employeeVoiceApi'
 import type { Employee, EmployeeExtractResult } from '../../types/employee'
 
@@ -128,16 +129,25 @@ export default function EmployeeVoiceInput({ existingEmployee, onExtracted }: Em
         </span>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          className={secondaryButtonClass}
-          disabled={!isSupported || isRecording}
-          type="button"
-          variant="outline"
-          onClick={startRecording}
-        >
-          <Mic className="h-4 w-4" />
-          Start
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex rounded-lg">
+              <Button
+                className={secondaryButtonClass}
+                disabled={!isSupported || isRecording}
+                type="button"
+                variant="outline"
+                onClick={startRecording}
+              >
+                <Mic className="h-4 w-4" />
+                Start
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            {isSupported ? 'Start microphone capture for employee details' : 'Speech recognition is not supported in this browser'}
+          </TooltipContent>
+        </Tooltip>
         <Button
           className={secondaryButtonClass}
           disabled={!isRecording}
@@ -152,15 +162,22 @@ export default function EmployeeVoiceInput({ existingEmployee, onExtracted }: Em
           <Trash2 className="h-4 w-4" />
           Clear
         </Button>
-        <Button
-          className={primaryButtonClass}
-          disabled={isExtracting || !transcript.trim()}
-          type="button"
-          onClick={extract}
-        >
-          <Sparkles className="h-4 w-4" />
-          {isExtracting ? 'Extracting...' : 'Extract'}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex rounded-lg">
+              <Button
+                className={primaryButtonClass}
+                disabled={isExtracting || !transcript.trim()}
+                type="button"
+                onClick={extract}
+              >
+                <Sparkles className="h-4 w-4" />
+                {isExtracting ? 'Extracting...' : 'Extract'}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Fill the employee form from the captured transcript</TooltipContent>
+        </Tooltip>
       </div>
       <Textarea
         aria-label="Recognized employee transcript"

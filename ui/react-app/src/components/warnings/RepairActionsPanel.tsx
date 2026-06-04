@@ -3,6 +3,7 @@ import { useApplyRepair } from '../../hooks/useApplyRepair'
 import { useRepairCandidates } from '../../hooks/useRepairCandidates'
 import { useWorkspace } from '../../hooks/useWorkspace'
 import type { RepairCandidate } from '../../types/repair'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 const severityClass: Record<RepairCandidate['severity'], string> = {
   info: 'bg-sky-500/10 text-sky-300',
@@ -65,15 +66,22 @@ export default function RepairActionsPanel() {
                 </span>
               </div>
               <p className="text-sm leading-5 text-slate-400">{repair.summary}</p>
-              <button
-                type="button"
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={isBusy}
-                onClick={() => void apply(repair)}
-              >
-                <Wrench className="h-4 w-4" aria-hidden="true" />
-                {activeRepairId === repair.repair_id ? 'Applying' : 'Apply repair'}
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="mt-3 inline-flex w-full rounded-2xl">
+                    <button
+                      type="button"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={isBusy}
+                      onClick={() => void apply(repair)}
+                    >
+                      <Wrench className="h-4 w-4" aria-hidden="true" />
+                      {activeRepairId === repair.repair_id ? 'Applying' : 'Apply repair'}
+                    </button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>Apply this deterministic repair to the workspace</TooltipContent>
+              </Tooltip>
             </article>
           ))}
         </div>

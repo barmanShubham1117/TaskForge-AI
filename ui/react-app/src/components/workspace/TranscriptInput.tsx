@@ -1,5 +1,6 @@
 import { ArrowRight, RotateCcw, Square } from 'lucide-react'
 import type { GenerateWorkflowStatus, WorkflowError } from '../../types/workflow'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 interface TranscriptInputProps {
   transcript: string
@@ -62,35 +63,56 @@ export default function TranscriptInput({
         </div>
         <div className="flex flex-wrap gap-2">
           {canRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              disabled={disabled}
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:text-slate-500"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Retry
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="inline-flex rounded-2xl">
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    disabled={disabled}
+                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 disabled:cursor-not-allowed disabled:text-slate-500"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Retry
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>Retry the last planning request</TooltipContent>
+            </Tooltip>
           )}
           {canCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="inline-flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-200 transition hover:border-rose-400"
-            >
-              <Square className="h-4 w-4" />
-              Cancel
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="inline-flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-200 transition hover:border-rose-400"
+                >
+                  <Square className="h-4 w-4" />
+                  Cancel
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Stop the active streaming generation</TooltipContent>
+            </Tooltip>
           )}
-          <button
-            type="button"
-            onClick={onGenerate}
-            disabled={disabled || transcriptIsEmpty}
-            className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
-          >
-            Generate plan
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex rounded-2xl">
+                <button
+                  type="button"
+                  onClick={onGenerate}
+                  disabled={disabled || transcriptIsEmpty}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-cyan-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+                >
+                  Generate plan
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {transcriptIsEmpty ? 'Paste transcript text before generating' : 'Check clarifications, then stream a sprint plan'}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
     </div>

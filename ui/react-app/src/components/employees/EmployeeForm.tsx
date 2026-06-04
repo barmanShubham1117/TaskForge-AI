@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import type { AvailabilityLevel, Employee, EmployeeExtractResult, EmployeePayload } from '../../types/employee'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 export type EmployeeFormState = EmployeePayload & { id?: string }
 
@@ -170,16 +171,21 @@ export default function EmployeeForm({
               }
             }}
           />
-          <Button
-            aria-label="Add skill"
-            className={secondaryButtonClass}
-            size="icon"
-            type="button"
-            variant="outline"
-            onClick={addSkill}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                aria-label="Add skill"
+                className={secondaryButtonClass}
+                size="icon"
+                type="button"
+                variant="outline"
+                onClick={addSkill}
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Add this skill to the profile</TooltipContent>
+          </Tooltip>
         </div>
         <div className="flex min-h-10 flex-wrap gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-2">
           {value.skills.map((skill) => (
@@ -188,9 +194,14 @@ export default function EmployeeForm({
               key={skill}
             >
               {skill}
-              <button aria-label={`Remove ${skill}`} type="button" onClick={() => removeSkill(skill)}>
-                <X className="h-3 w-3" />
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button aria-label={`Remove ${skill}`} type="button" onClick={() => removeSkill(skill)}>
+                    <X className="h-3 w-3" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Remove {skill}</TooltipContent>
+              </Tooltip>
             </span>
           ))}
           {value.skills.length === 0 ? <span className="text-sm text-slate-500">No skills added</span> : null}

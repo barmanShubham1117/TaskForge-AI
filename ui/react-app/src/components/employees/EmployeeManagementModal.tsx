@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import EmployeeDeleteDialog from './EmployeeDeleteDialog'
 import EmployeeDetailsCard from './EmployeeDetailsCard'
 import EmployeeForm, {
@@ -149,9 +150,14 @@ export default function EmployeeManagementModal({ open, onClose }: EmployeeManag
             <h2 className="text-lg font-semibold text-slate-100">Employee Management</h2>
             <p className="text-sm text-slate-400">Manage planning profiles and assignment retrieval data.</p>
           </div>
-          <Button aria-label="Close employee management" size="icon" type="button" variant="ghost" onClick={onClose}>
-            <X className="h-5 w-5" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button aria-label="Close employee management" size="icon" type="button" variant="ghost" onClick={onClose}>
+                <X className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Close employee management</TooltipContent>
+          </Tooltip>
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

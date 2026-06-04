@@ -1,5 +1,7 @@
+import { Info } from 'lucide-react'
 import { useWorkspace } from '../../hooks/useWorkspace'
 import { buildEvaluationMetricDisplays } from '../../lib/evaluationMetrics'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 
 export default function EvaluationWidget() {
   const { workspace } = useWorkspace()
@@ -20,7 +22,21 @@ export default function EvaluationWidget() {
           {buildEvaluationMetricDisplays(evaluation).map((metric) => (
             <div key={metric.key}>
               <div className="flex items-center justify-between gap-3 text-sm text-slate-300">
-                <span>{metric.label}</span>
+                <div className="inline-flex min-w-0 items-center gap-1.5">
+                  <span>{metric.label}</span>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        aria-label={`${metric.label} explanation`}
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-800 hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50"
+                        type="button"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>{metric.tooltip}</TooltipContent>
+                  </Tooltip>
+                </div>
                 <span>{metric.valueLabel}</span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800">
