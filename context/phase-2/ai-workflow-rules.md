@@ -56,7 +56,6 @@ Avoid implementing:
 AI should primarily handle:
 - interpretation,
 - planning,
-- conversational interaction,
 - and reasoning summaries.
 
 Deterministic logic should handle:
@@ -94,13 +93,11 @@ Implement features in the following order unless explicitly overridden:
 3. Planning workflows
 4. Evaluation system
 5. Warning system
-6. Conversational editing
-7. Repair workflows
-8. Voice interaction
-9. Export workflows
-10. Deployment stabilization
+6. Repair workflows
+7. Export workflows
+8. Deployment stabilization
 
-Do not implement advanced repair or editing logic
+Do not implement advanced repair logic
 before the evaluation and validation systems exist.
 
 ---
@@ -111,9 +108,7 @@ Split implementation work if it combines:
 
 - Frontend rendering and backend orchestration changes
 - Planning logic and evaluation logic
-- Conversational editing and regeneration logic
 - Export workflows and validation workflows
-- Voice interaction and reasoning systems
 - Multiple unrelated API routes
 - Multiple independent workflow stages
 - Changes that cannot be validated independently
@@ -132,7 +127,6 @@ The following systems must remain independently callable:
 - evaluate_plan()
 - validate_plan()
 - repair_plan()
-- edit_plan()
 - export_plan()
 
 Do not tightly couple these workflows together.
@@ -168,29 +162,6 @@ Recommended structure:
 The workspace state is the single source of truth.
 
 Do not create parallel state systems.
-
----
-
-# Conversational Editing Rules
-
-All conversational edits must resolve into structured
-operations.
-
-Allowed examples:
-- MOVE_TASK
-- CHANGE_ASSIGNEE
-- SPLIT_TASK
-- CHANGE_PRIORITY
-- REGENERATE_SPRINT
-
-Avoid unrestricted natural-language regeneration.
-
-The conversational layer should:
-1. Parse intent
-2. Map to operations
-3. Validate operations
-4. Mutate workspace state
-5. Re-run affected evaluation checks
 
 ---
 
@@ -289,7 +260,6 @@ Frontend responsibilities include:
 - rendering,
 - interaction,
 - streaming updates,
-- conversational UI,
 - and workspace visualization.
 
 Frontend must NOT contain:
@@ -363,7 +333,6 @@ Update the relevant context files whenever changes occur to:
 - repair workflows
 - workspace state structure
 - retrieval behavior
-- conversational editing operations
 - deployment strategy
 - UI interaction model
 - workflow invariants
@@ -408,12 +377,10 @@ If behavior is unclear:
 2. Planner and Assigner remain isolated responsibilities
 3. Evaluation remains deterministic and explainable
 4. Workspace state is the single source of truth
-5. Conversational edits must resolve into operations
-6. Repair workflows must remain threshold-triggered
-7. Selective regeneration is preferred over full regeneration
-8. The frontend must not contain orchestration logic
-9. The reasoning layer must not expose chain-of-thought
-10. The system must remain deployable on free-tier infrastructure
-11. Retrieval must remain lightweight and local-first
-12. Export integrations must remain optional
-13. The platform must remain maintainable by a solo developer
+5. Repair workflows must remain threshold-triggered and user-applied
+6. The frontend must not contain orchestration logic
+7. The reasoning layer must not expose chain-of-thought
+8. The system must remain deployable on free-tier infrastructure
+9. Retrieval must remain lightweight and local-first
+10. Export integrations must remain optional
+11. The platform must remain maintainable by a solo developer

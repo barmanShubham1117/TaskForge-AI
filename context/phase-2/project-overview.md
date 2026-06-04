@@ -6,7 +6,6 @@ TaskForge AI Phase 2 transforms the system from a transcript-to-sprint generator
 
 The platform now focuses on:
 - explainable AI planning,
-- conversational sprint editing,
 - evaluation-driven planning confidence,
 - intelligent warnings,
 - visible AI reasoning,
@@ -35,7 +34,7 @@ The system should help users:
 - understand why decisions were made,
 - validate sprint quality,
 - detect planning risks,
-- interactively modify plans,
+- apply controlled repair actions,
 - and export structured project boards.
 
 ---
@@ -66,14 +65,14 @@ The platform should provide confidence indicators and warnings through:
 
 ---
 
-## 3. Interactive Planning
+## 3. Controlled Planning Repair
 
 Users should be able to:
-- edit sprint plans conversationally,
-- modify assignments,
-- rebalance work,
-- regenerate specific sections,
-- and validate changes in real time.
+- review planning warnings,
+- inspect repair recommendations,
+- apply deterministic corrections,
+- rebalance work through repair actions,
+- and validate repaired plans.
 
 ---
 
@@ -103,9 +102,8 @@ The system intentionally avoids:
 6. Tasks are assigned to employees
 7. Evaluation and validation layers score the generated plan
 8. Warnings and confidence indicators are displayed
-9. The user interactively edits the sprint plan
-10. Selective regeneration or repair operations occur if needed
-11. The final plan is exported to Trello
+9. The user applies controlled repair operations if needed
+10. The final plan is exported to Trello
 
 ---
 
@@ -122,23 +120,6 @@ The system intentionally avoids:
 - Dependency-aware planning
 - Assignment reasoning
 - Progressive AI reasoning visualization
-
----
-
-# Conversational Sprint Editing
-
-Users can modify plans using:
-- typed commands,
-- conversational instructions,
-- or voice-assisted editing.
-
-Supported operations include:
-- task reassignment,
-- sprint movement,
-- task splitting,
-- priority updates,
-- sprint regeneration,
-- and selective plan repair.
 
 ---
 
@@ -229,18 +210,6 @@ Cards contain:
 
 ---
 
-# Voice-Assisted Editing
-
-The platform supports browser-based speech editing using the Web Speech API.
-
-Voice operations include:
-- sprint modifications,
-- reassignment commands,
-- priority changes,
-- and regeneration requests.
-
----
-
 # Scope
 
 # In Scope
@@ -252,9 +221,7 @@ Voice operations include:
 - RAG-based assignment
 - Evaluation dashboards
 - Warning engine
-- Conversational editing
-- Voice-assisted editing
-- Selective regeneration
+- Controlled repair actions
 - Trello export automation
 - Dockerized deployment
 - Lightweight orchestration
@@ -269,6 +236,8 @@ Voice operations include:
 - Real-time meeting ingestion
 - Jira integration
 - Slack integration
+- Conversational sprint editing
+- Voice-assisted editing
 - Autonomous multi-agent systems
 - Graph RAG
 - Long-term memory systems
@@ -304,7 +273,6 @@ Examples:
 AI is primarily used for:
 - interpretation,
 - planning,
-- conversational interaction,
 - and reasoning summaries.
 
 ---
@@ -337,9 +305,8 @@ The system is considered successful if:
 2. Employee retrieval improves assignment quality
 3. The evaluation layer generates explainable confidence scores
 4. The warning engine detects planning issues
-5. Users can conversationally modify sprint plans
-6. Selective regeneration updates only relevant sections
-7. Trello export creates production-ready project boards
-8. The UI visibly demonstrates AI reasoning and evaluation workflows
-9. The system operates using near-zero infrastructure cost
-10. The platform is deployable through Docker and free-tier cloud hosting
+5. Users can apply controlled repair actions for detected issues
+6. Trello export creates production-ready project boards
+7. The UI visibly demonstrates AI reasoning and evaluation workflows
+8. The system operates using near-zero infrastructure cost
+9. The platform is deployable through Docker and free-tier cloud hosting

@@ -27,7 +27,6 @@ The export workflow must feel like a professional AI delivery planning handoff:
 - Task 15: Backend SSE Streaming
 - Task 16: Frontend Generate Sprint Plan SSE Integration
 - Task 17: Workspace Listing and Frontend Get Workspace Integration
-- Task 18: Conversational Sprint Editing, for edited workspace export
 - Task 19: Self-Healing Planning, for repair history and warning-aware validation
 - Existing `WorkspaceStateSchema` persistence model
 - Existing frontend `WorkspaceContext`
@@ -49,7 +48,7 @@ The export workflow must feel like a professional AI delivery planning handoff:
 13. Export must use a repository-style plug-in architecture. The export pipeline depends on a provider-agnostic repository interface, not directly on Trello.
 14. Trello must be implemented as one repository/provider adapter behind that interface.
 15. Jira, GitHub Projects, Linear, or other project-management tools should require a new adapter and provider registration only, with no or minimal changes to workspace validation, export mapping, orchestration, SSE event contracts, and frontend workflow state.
-16. Existing generate-plan, workspace hydration, listing, editing, repair, and employee APIs must remain backward compatible.
+16. Existing generate-plan, workspace hydration, listing, repair, and employee APIs must remain backward compatible.
 
 ## Scope
 

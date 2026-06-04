@@ -71,7 +71,6 @@ The orchestrator is a coordinator only. Every planning decision belongs to the m
 - New agents, LLM calls, or scoring logic
 - Modifications to any upstream module
 - Frontend changes
-- `POST /operations` endpoint (future task)
 - `POST /export/trello` endpoint (future task)
 - Legacy Phase 1 cleanup before the Phase 2 pipeline acceptance criteria pass
 
@@ -662,7 +661,6 @@ The Phase 2 orchestrator uses only the Phase 2 planner and assigner interfaces (
 
 - Streaming reasoning events via SSE during pipeline execution
 - Repair pipeline triggered by validation `has_critical=True`
-- `POST /operations` conversational editing endpoint
 - Workspace listing and search endpoints
 - Pipeline execution time tracking and telemetry
 - Background task execution via FastAPI `BackgroundTasks`

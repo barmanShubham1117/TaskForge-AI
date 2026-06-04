@@ -33,7 +33,6 @@ The orchestrator coordinates:
 - evaluation,
 - validation,
 - repair,
-- editing,
 - and export workflows.
 
 ---
@@ -43,7 +42,6 @@ The orchestrator coordinates:
 AI is used for:
 - transcript interpretation,
 - sprint generation,
-- conversational editing,
 - and reasoning summaries.
 
 Deterministic code handles:
@@ -72,7 +70,6 @@ Core operations:
 - evaluate
 - validate
 - repair
-- edit
 - export
 
 should not be tightly coupled.
@@ -85,11 +82,10 @@ should not be tightly coupled.
 |---|---|---|
 | Frontend | React + Vite + Tailwind | Interactive AI planning workspace |
 | Backend | FastAPI | API orchestration and streaming |
-| LLM | Groq primary, Ollama fallback | Planning and conversational workflows |
+| LLM | Groq primary, Ollama fallback | Planning and reasoning workflows |
 | Embeddings | sentence-transformers (`BAAI/bge-small-en`) | Employee embeddings |
 | Vector Store | ChromaDB | Local vector persistence |
 | Streaming | SSE or WebSockets | Real-time reasoning updates |
-| Speech | Web Speech API | Voice-assisted editing |
 | Deployment | Docker | Local and cloud deployment |
 | Frontend Hosting | Vercel | Free frontend deployment |
 | Backend Hosting | Render / Railway | Free backend hosting |
@@ -103,12 +99,11 @@ should not be tightly coupled.
 The React frontend handles:
 - transcript input,
 - sprint rendering,
-- conversational editing,
 - reasoning visualization,
 - evaluation dashboards,
 - warning displays,
 - export controls,
-- and voice interaction.
+- and export interaction.
 
 The frontend contains:
 - presentation logic,
@@ -202,7 +197,6 @@ chroma_data/
     /evaluation
     /warnings
     /operations
-    /voice
     /services
     /hooks
     /types
@@ -225,18 +219,6 @@ chroma_data/
 9. Repair rules execute if thresholds fail
 10. Workspace state is returned
 11. Frontend streams reasoning updates
-
----
-
-# Editing Flow
-
-1. User submits conversational edit request
-2. Intent parser converts request into operations
-3. Operation engine mutates workspace state
-4. Evaluation layer re-runs impacted checks
-5. Warning engine refreshes
-6. Selective regeneration occurs if needed
-7. Updated workspace state is returned
 
 ---
 
@@ -469,35 +451,7 @@ Examples:
 - missing ownership
 - workload imbalance
 
-Warnings are continuously recalculated after edits or repair operations.
-
----
-
-# Conversational Editing Architecture
-
-# Operation-Based Editing
-
-The system does not allow unrestricted plan rewriting.
-
-User instructions are converted into structured operations.
-
-Examples:
-- MOVE_TASK
-- CHANGE_ASSIGNEE
-- SPLIT_TASK
-- CHANGE_PRIORITY
-- REGENERATE_SPRINT
-
----
-
-# Intent Parsing
-
-The conversational layer converts:
-- typed commands,
-- voice commands,
-- and natural language requests
-
-into structured operation payloads.
+Warnings are continuously recalculated after repair operations.
 
 ---
 
@@ -645,10 +599,9 @@ Trello credentials remain runtime-provided.
 3. Evaluation remains lightweight and deterministic
 4. Frontend contains no orchestration logic
 5. Repair workflows must remain threshold-triggered
-6. Conversational edits must resolve into structured operations
-7. Workspace state is the single source of truth
-8. Selective regeneration is preferred over full regeneration
-9. The reasoning layer must not expose raw chain-of-thought
-10. Retrieval remains lightweight and local-first
-11. Export integrations remain optional
-12. The system must remain deployable on free-tier infrastructure
+6. Workspace state is the single source of truth
+7. Repair workflows must remain threshold-triggered and user-applied
+8. The reasoning layer must not expose raw chain-of-thought
+9. Retrieval remains lightweight and local-first
+10. Export integrations remain optional
+11. The system must remain deployable on free-tier infrastructure

@@ -146,7 +146,6 @@ Frontend responsibilities:
 - rendering
 - interaction
 - streaming visualization
-- conversational UI
 - workspace updates
 
 Frontend must NOT contain:
@@ -220,7 +219,6 @@ The following workflows must remain isolated:
 - evaluate_plan()
 - validate_plan()
 - repair_plan()
-- edit_plan()
 - export_plan()
 
 Avoid:
@@ -261,28 +259,6 @@ Recommended structure:
 ```
 
 Operation history should remain append-only.
-
----
-
-# Conversational Editing Standards
-
-Conversational requests must resolve into structured operations.
-
-Examples:
-- MOVE_TASK
-- CHANGE_ASSIGNEE
-- SPLIT_TASK
-- CHANGE_PRIORITY
-- REGENERATE_SPRINT
-
-Avoid unrestricted natural-language rewriting.
-
-Operation execution should remain:
-- deterministic
-- observable
-- localized
-
-Selective regeneration is preferred over full regeneration.
 
 ---
 

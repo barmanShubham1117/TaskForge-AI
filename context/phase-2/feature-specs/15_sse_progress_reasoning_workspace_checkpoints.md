@@ -926,7 +926,6 @@ multi-user collaboration
 live collaborative workspace state
 partial workspace persistence
 repair workflow execution
-conversational editing streams
 Trello export streaming
 frontend SSE client
 frontend TypeScript streaming types

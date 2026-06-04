@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Employee Management Modal is implemented; Conversational Sprint Editing remains next
+- Trello Export System is implemented; Conversational Sprint Editing has been removed from Phase 2 scope
 
 ---
 
@@ -116,7 +116,7 @@
 - Frontend left sidebar now lists saved workspaces and hydrates selected workspaces through the existing Get Workspace API
 - API contract documentation updated with the workspace listing contract
 - Focused workspace backend tests and frontend production build verified after workspace listing implementation
-- Conversational Sprint Editing feature spec added under `context/phase-2/feature-specs/18_conversational_sprint_editing.md`
+- Conversational Sprint Editing removed from Phase 2 scope and `context/phase-2/feature-specs/18_conversational_sprint_editing.md` deleted
 - Self-Healing Planning feature spec added under `context/phase-2/feature-specs/19_self_healing_planning.md`
 - Self-Healing Planning repair models, candidate detection, validation, localized repair engine, and workspace adapters added
 - Repair pipeline and `GET /api/workspace/{workspace_id}/repairs` / `POST /api/workspace/{workspace_id}/repair` routes added
@@ -139,15 +139,12 @@
 ---
 
 ## In Progress
-- Conversational Sprint Editing implementation is ready for the next bounded workflow slice
-- Trello Export System backend/frontend slice is implemented and verified
+- Phase 2 documentation is aligned around planning, evaluation, repair, employee management, and Trello export
 
 ---
 
 ## Next Up
-- Implement Conversational Sprint Editing backend operation contracts, deterministic parser, operation validator, operation engine, edit pipeline, API route, and focused tests
-- Implement Conversational Sprint Editing frontend service, hook, compact left-sidebar edit composer, operation feedback, and production build verification
-- Review Self-Healing Planning behavior against live persisted workspaces after Conversational Sprint Editing lands
+- Review Self-Healing Planning behavior against live persisted workspaces
 - Continue hardening Trello Export System with route-level tests once FastAPI is available in the active test environment
 
 ---
@@ -277,9 +274,8 @@
 - Verified workspace backend suite on 2026-06-04: 67 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI is not installed.
 - Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
 - Full backend pytest was run on 2026-06-04: 268 passed, 3 skipped, 3 failed. The failures are existing validation expectations in `tests/validation/test_low_confidence_assignment.py` and `tests/validation/test_validation_engine.py`, unrelated to workspace listing.
-- Added Task 18 Conversational Sprint Editing feature spec on 2026-06-04.
-- The spec defines deterministic operation-based editing for `MOVE_TASK`, `CHANGE_ASSIGNEE`, `CHANGE_PRIORITY`, `SPLIT_TASK`, and deferred `REGENERATE_SPRINT` intent handling.
-- The spec keeps workspace state authoritative, requires backend-only mutation, refreshes evaluation and warnings after successful edits, and defers voice editing, regeneration, repair execution, and frontend-only optimistic mutation.
+- Removed Task 18 Conversational Sprint Editing from Phase 2 on 2026-06-04 and deleted its feature spec.
+- Updated Phase 2 product, architecture, UI, code-standard, workflow-rule, self-healing, and Trello export docs so controlled repair workflows remain the post-generation mutation path.
 - Added Task 19 Self-Healing Planning feature spec on 2026-06-04.
 - The spec defines threshold-triggered repair candidates, explicit user-applied repair execution, deterministic repair actions for assignment reranking, sprint rebalance, dependency repair, QA ownership, and review-required annotations.
 - The spec keeps repair workflows localized, observable, backend-owned, append-only in repair history, and explicitly excludes autonomous repair loops, hidden repair execution, full workspace regeneration, and frontend-only mutation.

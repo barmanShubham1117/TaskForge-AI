@@ -221,8 +221,6 @@ Recommended structure:
 
 Purpose:
 - transcript input,
-- conversational editing,
-- voice controls,
 - workflow actions.
 
 Rules:
@@ -322,8 +320,7 @@ Sprint cards should visually display:
 
 Sprint cards should support:
 - drag operations,
-- inline actions,
-- and conversational edits.
+- and inline actions.
 
 ---
 
@@ -456,44 +453,6 @@ Animation speed should remain:
 
 ---
 
-# Conversational Editing UI
-
-Conversational editing should feel:
-- contextual,
-- lightweight,
-- and workspace-integrated.
-
-Avoid:
-- fullscreen chat interfaces,
-- giant chat windows,
-- and chatbot-centric layouts.
-
-Editing should appear as:
-- operational commands,
-- inline workspace actions,
-- and contextual planning modifications.
-
----
-
-# Voice Interaction UI
-
-Voice editing should:
-- remain optional,
-- lightweight,
-- and non-intrusive.
-
-Use:
-- compact microphone controls,
-- waveform feedback,
-- and subtle listening indicators.
-
-Avoid:
-- full voice assistant experiences,
-- assistant avatars,
-- or persistent microphone states.
-
----
-
 # Export UI
 
 Export workflows should feel:
@@ -581,7 +540,7 @@ The UI should optimize for:
 4. Interactive control
 5. Confidence visibility
 6. Low cognitive overload
-7. Smooth editing experience
+7. Smooth repair and export experience
 8. Professional technical aesthetic
 
 ---
@@ -591,7 +550,7 @@ The UI should optimize for:
 1. The UI must feel like a planning workspace, not a chatbot
 2. Sprint visibility remains the primary focus
 3. Reasoning visibility must remain structured and summarized
-4. Evaluation and warnings must remain visible during editing
+4. Evaluation and warnings must remain visible during repair workflows
 5. The main workspace canvas always has layout priority
 6. Frontend must not contain orchestration logic
 7. Streaming updates should improve perceived intelligence

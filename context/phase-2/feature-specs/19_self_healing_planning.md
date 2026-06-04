@@ -29,7 +29,6 @@ Self-healing must feel intelligent to the user while remaining predictable:
 - Task 15: Backend SSE Streaming
 - Task 16: Frontend Generate Sprint Plan SSE Integration
 - Task 17: Workspace Listing and Frontend Get Workspace Integration
-- Task 18: Conversational Sprint Editing, for edit-triggered repair refresh behavior
 - Existing assignment ranking and deterministic assignment policy
 - Existing workspace state schema with `repair_actions`
 
@@ -46,7 +45,7 @@ Self-healing must feel intelligent to the user while remaining predictable:
 10. All repair payloads must be validated before mutation.
 11. Repair history remains append-only.
 12. Reasoning visibility must use safe summaries only, not raw chain-of-thought or prompts.
-13. Existing generate-plan, workspace hydration, listing, and editing APIs must remain backward compatible.
+13. Existing generate-plan, workspace hydration, and listing APIs must remain backward compatible.
 
 ## Scope
 
@@ -470,7 +469,7 @@ ui/react-app/src/context/WorkspaceContext.tsx
 ### Repair Candidate UI
 - Show repair type, target task or sprint, severity, short summary, and apply button.
 - Use warning/error/info styling from existing CSS variables.
-- Disable apply while generation, editing, or another repair is in progress.
+- Disable apply while generation or another repair is in progress.
 - Avoid large explanatory text blocks.
 
 ### Apply Behavior
@@ -638,7 +637,7 @@ Rules:
 - Production build passes.
 - Repair API rejects malformed responses.
 - Repair candidate panel renders empty, loading, success, and failure states.
-- Apply button disables during generation, editing, or repair.
+- Apply button disables during generation or repair.
 - Successful repair updates `WorkspaceContext` from backend workspace only.
 - Failed repair preserves current workspace.
 - No frontend-only mutation occurs.
@@ -682,13 +681,6 @@ Risk: Self-healing appears autonomous or unpredictable.
 Mitigation:
 ```txt
 Generate deterministic repair candidates and require explicit apply actions in the first slice.
-```
-
-Risk: Repair logic duplicates conversational editing operation logic.
-
-Mitigation:
-```txt
-Keep repair engine focused on warning-driven fixes and reuse operation-style mutation helpers only when boundaries are clean.
 ```
 
 Risk: Sprint rebalance creates dependency regressions.
