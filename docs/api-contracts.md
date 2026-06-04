@@ -423,15 +423,47 @@ Response:
 }
 ```
 
-## POST /export/trello
+## Trello Export
+
+Trello export routes are mounted under `/api` and operate on persisted
+`WorkspaceState`. Credentials are provided per request, are used only for the
+current export, and are not stored in workspace metadata or logs.
+
+The backend uses a provider repository registry:
+
+```txt
+ExportPipeline -> ExportRepository -> TrelloExportRepository -> TrelloClient
+```
+
+Trello is one adapter behind the provider-neutral export interface.
+
+### POST /workspace/{id}/export/trello/validate
+
+Validates workspace export readiness and Trello credentials without creating
+Trello resources.
 
 Request:
 
 ```json
 {
-  "workspace_id": "string",
-  "api_key": "string",
-  "token": "string"
+  "provider": "trello",
+  "mode": "CREATE_NEW_BOARD",
+  "credentials": {
+    "api_key": "string",
+    "token": "string"
+  },
+  "options": {
+    "board_name": "string | null",
+    "include_reasoning_summary": true,
+    "include_dependencies": true,
+    "include_story_points": true,
+    "include_priority": true,
+    "include_assignee": true,
+    "card_label_strategy": "priority",
+    "failure_policy": "continue_cards",
+    "idempotency_key": "string | null"
+  },
+  "validate_credentials": true
 }
 ```
 
@@ -439,7 +471,129 @@ Response:
 
 ```json
 {
-  "export_id": "string"
+  "success": true,
+  "data": {
+    "workspace_id": "string",
+    "provider": "trello",
+    "ready": true,
+    "preview": {
+      "board_name": "Project - TaskForge Plan",
+      "sprint_count": 2,
+      "task_count": 12,
+      "estimated_cards": 12
+    },
+    "checks": [
+      {
+        "code": "WORKSPACE_HAS_TASKS",
+        "status": "passed",
+        "message": "Workspace contains exportable tasks.",
+        "target": {}
+      }
+    ]
+  },
+  "warnings": [],
+  "errors": [],
+  "metadata": {
+    "trello_resources_created": false,
+    "credentials_persisted": false
+  }
+}
+```
+
+### POST /workspace/{id}/export/trello
+
+Runs a non-streaming Trello export.
+
+Request uses the same `provider`, `mode`, `credentials`, and `options` shape as
+the validate route.
+
+Response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "export_id": "exp-workspace-1-20260604T120000Z",
+    "provider": "trello",
+    "status": "completed",
+    "board": {
+      "id": "trello-board-id",
+      "name": "Project - TaskForge Plan",
+      "url": "https://trello.com/b/example"
+    },
+    "lists": [],
+    "cards": [],
+    "summary": {
+      "sprints_total": 2,
+      "sprints_exported": 2,
+      "tasks_total": 12,
+      "cards_created": 12,
+      "cards_failed": 0
+    },
+    "errors": [],
+    "started_at": "2026-06-04T12:00:00Z",
+    "completed_at": "2026-06-04T12:01:00Z"
+  },
+  "warnings": [],
+  "errors": [],
+  "metadata": {
+    "workspace_metadata_updated": true,
+    "credentials_persisted": false
+  }
+}
+```
+
+### POST /workspace/{id}/export/trello/stream
+
+Runs Trello export and streams progress as Server-Sent Events.
+
+Request uses the same `provider`, `mode`, `credentials`, and `options` shape as
+the non-streaming route.
+
+Terminal events:
+
+- `export.completed`
+- `export.failed`
+- `export.cancelled`
+
+### GET /workspace/{id}/exports
+
+Returns safe export history from workspace metadata.
+
+Response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "workspace_id": "string",
+    "exports": [
+      {
+        "export_id": "string",
+        "provider": "trello",
+        "status": "completed",
+        "mode": "CREATE_NEW_BOARD",
+        "started_at": "string",
+        "completed_at": "string | null",
+        "board": {
+          "id": "string",
+          "name": "string",
+          "url": "string | null"
+        },
+        "summary": {
+          "sprints_total": 2,
+          "sprints_exported": 2,
+          "tasks_total": 12,
+          "cards_created": 12,
+          "cards_failed": 0
+        },
+        "errors": []
+      }
+    ]
+  },
+  "warnings": [],
+  "errors": [],
+  "metadata": {}
 }
 ```
 
@@ -459,6 +613,26 @@ Backend streaming events emitted by `POST /generate-plan/stream`:
 - `workspace.persisted`
 - `workspace.updated`
 - `stream.keepalive`
+
+Additional Trello export events emitted by
+`POST /workspace/{id}/export/trello/stream`:
+
+- `export.started`
+- `export.validation.passed`
+- `export.validation.failed`
+- `export.credentials.validated`
+- `export.board.creating`
+- `export.board.created`
+- `export.list.creating`
+- `export.list.created`
+- `export.card.creating`
+- `export.card.created`
+- `export.card.failed`
+- `export.progress`
+- `export.history.updated`
+- `export.completed`
+- `export.failed`
+- `export.cancelled`
 
 Event envelope:
 

@@ -140,7 +140,7 @@
 
 ## In Progress
 - Conversational Sprint Editing implementation is ready for the next bounded workflow slice
-- Trello Export System is specified and ready for a later export workflow slice
+- Trello Export System backend/frontend slice is implemented and verified
 
 ---
 
@@ -148,7 +148,7 @@
 - Implement Conversational Sprint Editing backend operation contracts, deterministic parser, operation validator, operation engine, edit pipeline, API route, and focused tests
 - Implement Conversational Sprint Editing frontend service, hook, compact left-sidebar edit composer, operation feedback, and production build verification
 - Review Self-Healing Planning behavior against live persisted workspaces after Conversational Sprint Editing lands
-- Implement Trello Export System backend and frontend after the current conversational editing workflow is completed
+- Continue hardening Trello Export System with route-level tests once FastAPI is available in the active test environment
 
 ---
 
@@ -304,3 +304,11 @@
 - Added Task 21 Trello Export System feature spec on 2026-06-04.
 - The spec defines runtime Trello credential handling, WorkspaceState export validation, provider-neutral export architecture, Trello board/list/card mapping, SSE progress events, retry and partial-failure behavior, export history metadata, frontend modal workflow, export history UI, testing strategy, risks, and acceptance criteria.
 - Updated Task 21 Trello Export System spec on 2026-06-04 to require repository-style plug-in provider architecture, an export repository interface, provider registry, and Trello as an adapter so Jira or other PM tools can be added with minimal orchestration changes.
+- Fixed saved workspace list titles on 2026-06-04 by deriving display names from transcript summaries or project markers when generated workspaces have the generic `TaskForge Plan` project name.
+- Implemented Task 21 Trello Export System backend/frontend slice on 2026-06-04.
+- Added provider-neutral export models, workspace export validation, export mapping, export history metadata, export SSE events, export repository interface, provider registry, Trello repository adapter, Trello client, export pipeline, and workspace-scoped Trello export API routes.
+- Added frontend Trello export contracts, service methods, SSE handling, `useTrelloExport`, and a top-bar Trello export modal with request-scoped credential handling.
+- Verified Trello export focused backend coverage with workspace and streaming tests on 2026-06-04: 88 passed, 2 skipped.
+- Verified frontend `npm run build` after Trello export implementation on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Updated architecture and API contract docs for the repository-based Trello export workflow on 2026-06-04.
+- Stabilized saved workspace listing order on 2026-06-04 by adding a deterministic SQLite tie-breaker when workspaces share the same `updated_at` timestamp.

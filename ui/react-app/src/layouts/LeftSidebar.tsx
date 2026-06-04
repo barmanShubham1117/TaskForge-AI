@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useWorkspace } from '../hooks/useWorkspace'
 import { useWorkspaceList } from '../hooks/useWorkspaceList'
 import { ApiClientError, getWorkspace } from '../services/workspaceApi'
+import type { WorkspaceState } from '../types/WorkspaceState'
 
 export default function LeftSidebar() {
   const { resetWorkspace, setWorkspace, workspace } = useWorkspace()
@@ -52,7 +53,7 @@ export default function LeftSidebar() {
         {workspace ? (
           <div className="rounded-3xl border border-cyan-500/20 bg-slate-900/80 px-4 py-4">
             <div className="flex items-center justify-between gap-4">
-              <p className="font-semibold text-slate-100">{workspace.plan.project_name}</p>
+              <p className="font-semibold text-slate-100">{getWorkspaceDisplayTitle(workspace)}</p>
               <span className="rounded-full bg-cyan-500/10 px-2 py-1 text-[11px] uppercase tracking-[0.18em] text-cyan-300">
                 Live
               </span>
@@ -137,6 +138,39 @@ export default function LeftSidebar() {
       </div>
     </aside>
   )
+}
+
+const genericProjectNames = new Set(['TaskForge Plan', 'TaskForge', 'Sprint Planning Workspace'])
+
+function getWorkspaceDisplayTitle(workspace: WorkspaceState): string {
+  if (workspace.metadata.workspace_name) {
+    return workspace.metadata.workspace_name
+  }
+
+  if (workspace.plan.project_name && !genericProjectNames.has(workspace.plan.project_name)) {
+    return workspace.plan.project_name
+  }
+
+  const transcript = workspace.transcript
+  const summary = typeof transcript.summary === 'string' ? transcript.summary : null
+  if (summary?.trim()) {
+    return truncateWorkspaceTitle(summary)
+  }
+
+  const text = typeof transcript.text === 'string' ? transcript.text : null
+  if (text?.trim()) {
+    const firstLine = text.split(/\r?\n/).find((line) => line.trim())
+    if (firstLine) {
+      return truncateWorkspaceTitle(firstLine)
+    }
+  }
+
+  return workspace.plan.project_name || workspace.workspace_id
+}
+
+function truncateWorkspaceTitle(value: string, limit = 64): string {
+  const cleaned = value.trim().replace(/\s+/g, ' ')
+  return cleaned.length <= limit ? cleaned : `${cleaned.slice(0, limit - 3).trim()}...`
 }
 
 function formatWorkspaceTimestamp(value: string | null): string {

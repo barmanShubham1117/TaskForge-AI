@@ -136,7 +136,7 @@ class SqliteWorkspaceRepository(WorkspaceRepository):
                     """
                     SELECT workspace_id, state_json, created_at, updated_at
                     FROM workspaces
-                    ORDER BY updated_at DESC
+                    ORDER BY updated_at DESC, workspace_id DESC
                     """
                 ).fetchall()
         except sqlite3.Error as error:

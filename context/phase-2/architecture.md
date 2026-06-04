@@ -243,12 +243,25 @@ chroma_data/
 # Export Flow
 
 1. User triggers export
-2. Export service converts workspace state
-3. Trello integration creates:
+2. Export pipeline loads the persisted WorkspaceState
+3. Export validation checks workspace readiness before external calls
+4. Export mapper converts workspace state into a provider-neutral board/list/card plan
+5. Export pipeline resolves the target provider through the export repository registry
+6. Provider repository creates external resources
+7. Export history is appended to workspace metadata without credentials
+8. Export status streams to frontend
+
+The export pipeline depends on a provider-neutral repository interface instead
+of directly importing Trello-specific clients. Trello is implemented as one
+export repository adapter. Future providers such as Jira, GitHub Projects, or
+Linear should be added by registering a new repository adapter while preserving
+workspace validation, mapping, orchestration, SSE envelope, and frontend
+workflow state.
+
+The Trello repository creates:
    - boards
    - sprint lists
    - task cards
-4. Export status streams to frontend
 
 ---
 
@@ -581,6 +594,8 @@ Used for:
 - task card export
 
 Export remains optional.
+Trello credentials are runtime-provided per export request and are not stored in
+workspace persistence, logs, export history, or frontend storage.
 
 ---
 
