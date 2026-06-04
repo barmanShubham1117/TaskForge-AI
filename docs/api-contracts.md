@@ -48,6 +48,14 @@ data: {"event":"workflow.started","timestamp":"2026-06-04T00:00:00Z","workspace_
 
 Stream events are informational only. `WorkspaceState` remains authoritative.
 
+Browser clients may send an `OPTIONS` preflight before the streaming `POST`.
+The backend allows local Vite frontend origins:
+
+```txt
+http://localhost:5173
+http://127.0.0.1:5173
+```
+
 ## GET /workspace/{id}
 
 Response:
@@ -164,6 +172,20 @@ Common payload shapes:
   "workspace": { /* WorkspaceState */ }
 }
 ```
+
+## Evaluation metric units
+
+`WorkspaceState.evaluation` currently contains mixed-unit values:
+
+| Field | Unit |
+|---|---|
+| `context_relevance` | Ratio from `0.0` to `1.0` |
+| `assignment_confidence` | Ratio from `0.0` to `1.0` |
+| `retrieval_precision` | Ratio from `0.0` to `1.0` |
+| `sprint_balance` | Score from `0.0` to `100.0` |
+| `workload_distribution` | Story-point standard deviation |
+
+Frontend clients must not blindly multiply every metric by 100.
 
 ## Error format
 
