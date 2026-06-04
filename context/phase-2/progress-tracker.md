@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Self-Healing Planning repair workflow is implemented; Conversational Sprint Editing remains next
+- Employee Management Modal is implemented; Conversational Sprint Editing remains next
 
 ---
 
@@ -122,6 +122,18 @@
 - Repair pipeline and `GET /api/workspace/{workspace_id}/repairs` / `POST /api/workspace/{workspace_id}/repair` routes added
 - Frontend repair API service, repair hooks, and right-sidebar repair actions panel added
 - Repair backend unit and orchestration coverage added under `tests/repair/` and `tests/orchestration/`
+- Employee Management Modal feature spec added under `context/phase-2/feature-specs/20_employee_management_modal.md`
+- Employee CRUD backend models added under `models/employee/`
+- Chroma-backed employee repository and employee service layer added under `repositories/employees/` and `services/employees/`
+- Managed employee API routes added under `app/api/employees.py` and registered in `app/main.py`
+- Employee IDs are auto-generated as `emp-001`, `emp-002`, `emp-003`, and so on using the existing employee collection
+- Employee availability is now constrained to `High`, `Medium`, or `Low`
+- Form-only employee create/update mutates only main fields and preserves existing `additional_info`
+- Voice-assisted employee extraction accepts optional existing employee context and returns structured main fields plus `additional_info`
+- Employee Management Modal, list panel, form, voice input, details card, and delete confirmation added under `ui/react-app/src/components/employees/`
+- Frontend employee API and voice extraction services added under `ui/react-app/src/services/employees/`
+- Top bar now exposes `Manage Employees` and opens the employee management modal
+- Employee service tests added under `tests/employees/` for `additional_info` preservation and voice-enriched updates
 
 ---
 
@@ -276,3 +288,13 @@
 - Verified focused repair backend tests on 2026-06-04: 13 passed.
 - Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
 - Full backend pytest was run on 2026-06-04 after self-healing implementation: 281 passed, 3 skipped, 3 failed. The failures are the existing low-confidence validation expectations in `tests/validation/test_low_confidence_assignment.py` and `tests/validation/test_validation_engine.py`.
+- Implemented Task 20 Employee Management Modal on 2026-06-04.
+- Added managed employee CRUD routes using the existing Chroma `employees` collection so assignment retrieval remains synchronized with employee profile changes.
+- Added `EmployeeRecord`, `EmployeeCreate`, `EmployeeUpdate`, and `EmployeeExtractRequest` / `EmployeeExtractResult` models.
+- Added employee repository/service layers with lazy imports so service-level tests do not require Chroma or LLM dependencies unless those paths are used.
+- Added reusable `LLMService.generate_structured_json` so employee extraction can use the same Groq-primary/Ollama-fallback path without changing sprint planning behavior.
+- Implemented frontend employee management modal with searchable list, create/update form, delete confirmation, voice transcript capture, voice extraction, and high-contrast modal buttons.
+- Constrained employee availability to `High`, `Medium`, or `Low`; legacy `availability_hours` metadata is normalized when old employee records are read.
+- Ensured form-only employee updates preserve `additional_info`, while voice-enriched create/update can set `additional_info` from the LLM extraction result.
+- Verified employee service, retrieval ranking, and assignment policy tests on 2026-06-04: 17 passed.
+- Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.

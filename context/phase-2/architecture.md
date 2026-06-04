@@ -362,6 +362,33 @@ Persistence directory:
 /chroma_data
 ```
 
+Employee profiles are managed through a backend-owned employee service and
+repository layer over the existing Chroma `employees` collection. Managed
+employee metadata includes:
+
+```json
+{
+  "id": "emp-001",
+  "name": "string",
+  "designation": "string",
+  "experience_years": 0,
+  "availability": "High | Medium | Low",
+  "skills": ["string"],
+  "additional_info": "string"
+}
+```
+
+Form-only create/update operations mutate only the main profile fields:
+`name`, `designation`, `experience_years`, `availability`, and `skills`.
+`id` is backend-generated and immutable. `additional_info` is preserved during
+ordinary form updates and is only created or replaced by voice-assisted
+employee extraction.
+
+Voice-assisted employee extraction sends optional existing employee context to
+the LLM. The extraction result first resolves the main employee fields and then
+returns `additional_info` as a concise professional background sentence. The
+validated backend response remains the source of truth for any mutation.
+
 ---
 
 # Retrieval Pipeline
