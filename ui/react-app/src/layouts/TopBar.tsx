@@ -1,6 +1,9 @@
 import { Bot, Download } from 'lucide-react'
+import { useWorkspace } from '../hooks/useWorkspace'
 
 export default function TopBar() {
+  const { workflow } = useWorkspace()
+
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-slate-800 bg-slate-950/95 px-4 backdrop-blur-xl xl:px-8">
       <div className="flex items-center gap-3 text-slate-100">
@@ -15,7 +18,7 @@ export default function TopBar() {
 
       <div className="flex items-center gap-3">
         <div className="rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-medium text-slate-200 shadow-sm shadow-slate-950/40">
-          Planning Ready
+          {workflow.status === 'idle' ? 'Planning Ready' : workflow.status}
         </div>
         <button
           disabled

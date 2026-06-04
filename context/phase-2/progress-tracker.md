@@ -2,7 +2,7 @@
 - In Progress
 
 ## Current Goal
-- Backend-only SSE streaming implementation is next; frontend SSE consumption and controlled repair workflow remain intentionally deferred
+- Frontend SSE consumption is implemented; controlled repair workflow remains intentionally deferred
 
 ---
 
@@ -99,6 +99,12 @@
 - API contract documentation updated for backend SSE streaming
 - Focused streaming and orchestration tests verified
 - Full backend pytest suite verified after backend SSE streaming implementation
+- Frontend Generate Sprint Plan SSE integration feature spec added under `context/phase-2/feature-specs/16_frontend_generate_sprint_plan_sse_integration.md`
+- Backend CORS middleware added for local Vite frontend origins so browser preflight requests can reach Phase 2 planning APIs
+- Frontend Generate Sprint Plan SSE integration implemented with typed API contracts, fetch-based POST SSE parsing, `WorkspaceContext`, generation/cancellation/retry hooks, hydration by last workspace ID, workflow progress UI, real workspace rendering, and mock-free production runtime paths
+- Frontend evaluation metric rendering corrected for backend mixed-unit values: ratio metrics, `sprint_balance` as `0..100`, and `workload_distribution` as story-point variance
+- Warning code rendering now wraps safely in the right sidebar
+- Frontend production build verified after SSE integration
 
 ---
 
@@ -108,7 +114,6 @@
 ---
 
 ## Next Up
-- Frontend SSE consumption remains deferred to a future feature spec
 - Controlled repair workflow implementation remains deferred until streaming observability is reviewed
 
 ---
@@ -215,4 +220,13 @@
 - Verified focused streaming and orchestration suites on 2026-06-04: 37 passed, 1 skipped. The skipped test is the FastAPI route test in the current shell where FastAPI is not installed.
 - Verified full backend pytest suite on 2026-06-04 after backend SSE implementation: 267 passed, 1 skipped.
 - Confirmed no frontend implementation was performed for Task 15.
-
+- Added Task 16 frontend Generate Sprint Plan SSE integration feature spec on 2026-06-04.
+- The spec defines typed frontend API and streaming contracts, fetch-based POST SSE parsing, WorkspaceContext state ownership, custom hooks, workflow progress UI, reasoning timeline updates, cancellation, retry, hydration, persistence constraints, implementation order, tests, acceptance criteria, and guardrails.
+- Implemented Task 16 frontend Generate Sprint Plan SSE integration on 2026-06-04.
+- Added frontend API, streaming, workflow, and metric-display contracts under `ui/react-app/src/types/` and `ui/react-app/src/lib/`.
+- Replaced mock generation with fetch-based SSE POST consumption through `ui/react-app/src/services/sseClient.ts` and `generatePlanStream.ts`.
+- Added `WorkspaceProvider`, `useWorkspace`, `useGenerateSprintPlan`, and `useWorkspaceHydration` so `WorkspaceState` remains the frontend source of truth.
+- Rewired workspace panels, right-sidebar widgets, top bar, and left sidebar to render real backend workspace state with empty/loading/failure states.
+- Added local CORS middleware in `app/main.py` for `http://localhost:5173` and `http://127.0.0.1:5173`, fixing browser preflight failures for `POST /api/generate-plan/stream`.
+- Fixed frontend evaluation display after live API payloads showed mixed-unit backend metrics.
+- Verified `npm run build` passes on 2026-06-04. `npm run lint` still fails only on pre-existing generated shadcn/ui fast-refresh export warnings in `badge.tsx` and `button.tsx`.

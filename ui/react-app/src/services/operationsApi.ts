@@ -1,7 +1,10 @@
+import type { Operation } from '../types/Operation'
+import type { WorkspaceState } from '../types/WorkspaceState'
+
 // Interfaces for operations API client contracts
 export interface PostOperationsRequest {
   workspace_id: string
-  operation: any
+  operation: Operation
 }
 
-export interface PostOperationsResponse { workspace: any }
+export interface PostOperationsResponse { workspace: WorkspaceState }

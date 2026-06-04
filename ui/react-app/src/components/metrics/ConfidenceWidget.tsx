@@ -1,7 +1,11 @@
 import { TrendingUp } from 'lucide-react'
+import { useWorkspace } from '../../hooks/useWorkspace'
+import { ratioToPercent } from '../../lib/evaluationMetrics'
 
 export default function ConfidenceWidget() {
-  const value = 85
+  const { workflow, workspace } = useWorkspace()
+  const value = workspace ? ratioToPercent(workspace.evaluation.assignment_confidence) : Math.round(workflow.progress * 100)
+
   return (
     <section className="rounded-3xl border border-slate-800 bg-slate-950/90 p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -15,7 +19,7 @@ export default function ConfidenceWidget() {
         <div className="absolute inset-0 rounded-full border border-slate-800" />
         <div className="flex h-full flex-col items-center justify-center text-center">
           <p className="text-4xl font-semibold text-slate-100">{value}%</p>
-          <p className="text-sm text-slate-500">Confidence level</p>
+          <p className="text-sm text-slate-500">{workspace ? 'Assignment confidence' : 'Workflow progress'}</p>
         </div>
       </div>
     </section>

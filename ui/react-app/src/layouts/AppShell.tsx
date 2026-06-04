@@ -2,8 +2,11 @@ import LeftSidebar from './LeftSidebar'
 import WorkspaceContainer from './WorkspaceContainer'
 import RightSidebar from './RightSidebar'
 import TopBar from './TopBar'
+import { useWorkspaceHydration } from '../hooks/useWorkspaceHydration'
 
 export default function AppShell() {
+  useWorkspaceHydration()
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <TopBar />

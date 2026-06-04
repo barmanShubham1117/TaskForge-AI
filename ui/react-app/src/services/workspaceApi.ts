@@ -1,6 +1,94 @@
-// Interfaces for workspace API client contracts
-export interface GeneratePlanRequest { transcript: string }
+import { buildApiUrl } from './apiConfig'
+import type {
+  ApiErrorResponse,
+  GeneratePlanRequest,
+  GeneratePlanResponse,
+  GetWorkspaceResponse,
+} from '../types/api'
+import { isWorkspaceState } from '../types/streaming'
 
-export interface GeneratePlanResponse { workspace: any }
+export class ApiClientError extends Error {
+  status: number
+  code?: string
 
-export interface GetWorkspaceResponse { workspace: any }
+  constructor(message: string, status: number, code?: string) {
+    super(message)
+    this.name = 'ApiClientError'
+    this.status = status
+    this.code = code
+  }
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const isApiErrorResponse = (value: unknown): value is ApiErrorResponse =>
+  isRecord(value) && typeof value.message === 'string'
+
+const parseJson = async (response: Response): Promise<unknown> => {
+  const text = await response.text()
+
+  if (!text.trim()) {
+    return null
+  }
+
+  return JSON.parse(text) as unknown
+}
+
+const parseError = async (response: Response): Promise<ApiClientError> => {
+  try {
+    const data = await parseJson(response)
+
+    if (isApiErrorResponse(data)) {
+      return new ApiClientError(data.message, response.status, data.code ?? data.error)
+    }
+  } catch {
+    return new ApiClientError(response.statusText || 'Request failed', response.status)
+  }
+
+  return new ApiClientError(response.statusText || 'Request failed', response.status)
+}
+
+const assertWorkspaceResponse = (value: unknown): GeneratePlanResponse => {
+  if (!isRecord(value) || !isWorkspaceState(value.workspace)) {
+    throw new ApiClientError('Response did not include a valid workspace.', 0, 'INVALID_WORKSPACE_RESPONSE')
+  }
+
+  return { workspace: value.workspace }
+}
+
+export async function generatePlan(
+  request: GeneratePlanRequest,
+  signal?: AbortSignal,
+): Promise<GeneratePlanResponse> {
+  const response = await fetch(buildApiUrl('/generate-plan'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(request),
+    signal,
+  })
+
+  if (!response.ok) {
+    throw await parseError(response)
+  }
+
+  return assertWorkspaceResponse(await parseJson(response))
+}
+
+export async function getWorkspace(
+  workspaceId: string,
+  signal?: AbortSignal,
+): Promise<GetWorkspaceResponse> {
+  const response = await fetch(buildApiUrl(`/workspace/${encodeURIComponent(workspaceId)}`), {
+    method: 'GET',
+    signal,
+  })
+
+  if (!response.ok) {
+    throw await parseError(response)
+  }
+
+  return assertWorkspaceResponse(await parseJson(response))
+}
