@@ -44,11 +44,25 @@ class LLMService:
         return os.getenv(name, self.env.get(name, default)) or default
 
     def generate_sprint_plan(self, prompt: str, schema: dict[str, Any]) -> Any:
+        return self.generate_structured_json(
+            prompt=prompt,
+            schema=schema,
+            schema_name="sprint_plan",
+            system_message="You are an expert sprint series planner. Create a structured sprint series plan from the meeting transcript provided by the user.",
+        )
+
+    def generate_structured_json(
+        self,
+        prompt: str,
+        schema: dict[str, Any],
+        schema_name: str = "structured_response",
+        system_message: str = "Return only valid JSON matching the provided schema.",
+    ) -> Any:
         start_time = time.perf_counter()
         try:
             if self.groq_api_key:
                 self.logger.info("Using Groq as primary LLM provider.")
-                return self._generate_with_groq(prompt, schema)
+                return self._generate_with_groq(prompt, schema, schema_name, system_message)
 
             self.logger.warning("Groq API key is missing, falling back to Ollama.")
             return self._generate_with_ollama(prompt, schema)
@@ -59,7 +73,13 @@ class LLMService:
             elapsed = time.perf_counter() - start_time
             self.logger.info("LLM service completed in %.3f seconds", elapsed)
 
-    def _generate_with_groq(self, prompt: str, schema: dict[str, Any]) -> Any:
+    def _generate_with_groq(
+        self,
+        prompt: str,
+        schema: dict[str, Any],
+        schema_name: str,
+        system_message: str,
+    ) -> Any:
         self.logger.debug("Preparing Groq chat completions request for model %s", self.groq_model)
         client = Groq(api_key=self.groq_api_key, timeout=self.groq_timeout)
         
@@ -68,14 +88,14 @@ class LLMService:
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an expert sprint series planner. Create a structured sprint series plan from the meeting transcript provided by the user."
+                    "content": system_message
                 },
                 {
                     "role": "user",
                     "content": prompt
                 }
             ],
-            response_format={ 'type': 'json_schema', 'json_schema': { 'name': 'sprint_plan', 'strict': True, 'schema': schema, }, },
+            response_format={ 'type': 'json_schema', 'json_schema': { 'name': schema_name, 'strict': True, 'schema': schema, }, },
             temperature=0.2,
             max_completion_tokens=4000,
             stream=False

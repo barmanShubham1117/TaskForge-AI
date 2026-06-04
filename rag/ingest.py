@@ -115,6 +115,7 @@ class IngestionPipeline:
                 "availability": validated_employee.availability,
                 "experience": validated_employee.experience,
                 "role": validated_employee.role,
+                "skills": validated_employee.skills,
                 "additional_info": validated_employee.additional_info,
             }
 
@@ -171,6 +172,7 @@ class IngestionPipeline:
                         "availability": validated_employee.availability,
                         "experience": validated_employee.experience,
                         "role": validated_employee.role,
+                        "skills": validated_employee.skills,
                         "additional_info": validated_employee.additional_info,
                     }
 

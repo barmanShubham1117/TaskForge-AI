@@ -23,8 +23,9 @@ class DailyLogger:
         return cls._instance
 
     def __init__(self):
-        """Initialize the logger with the logs directory."""
-        self.logs_dir = Path(__file__).parent / "logs"
+        """Initialize the logger with the repository root logs directory."""
+        root_dir = Path(__file__).resolve().parents[1]
+        self.logs_dir = root_dir / "logs"
         self.logs_dir.mkdir(exist_ok=True)
 
     def get_logger(self, name: str) -> logging.Logger:

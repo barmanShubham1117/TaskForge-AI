@@ -1,62 +1,94 @@
-﻿import json
-import time
-from typing import Any, Dict
+from __future__ import annotations
 
+import json
+from dataclasses import asdict, is_dataclass
+from typing import Any
+
+from models.sprint_model import PLANNER_OUTPUT_JSON_SCHEMA, PlannerOutput
+from services.planner_service import PlannerService
 from utils.logger import get_logger
-from services.llm_service import LLMService
-from models.sprint_model import SPRINT_PLAN_JSON_SCHEMA, SprintPlan, validate_sprint_plan
+
+
+PLANNER_SYSTEM_PROMPT = """You are a sprint planning expert.
+Generate a complete sprint plan structure from transcript context and clarification artifacts.
+Never assign employees.
+Never perform employee retrieval.
+Never evaluate plan quality.
+Never include analysis, explanation, markdown, or prose around the JSON output.
+Return JSON only."""
+
+PLANNER_USER_PROMPT_TEMPLATE = """Input:
+- transcript: {transcript}
+- clarification_artifacts: {clarification_artifacts}
+
+Output schema:
+{output_schema}
+
+Rules:
+- Use exactly these root fields: epics, tasks, sprints.
+- Use exactly the field names defined in the schema.
+- Use priority values: low, medium, high, critical.
+- Use positive integer story_points.
+- Use dependencies as an array of task IDs only.
+- Use epic_id and sprint_id references from the same output.
+- Do not invent employees, names, assignees, owners, or assignment details.
+- Do not include any fields other than the schema.
+- Return only a JSON object."""
 
 
 class PlannerAgent:
-    """Expert sprint series planner agent."""
+    """Build a Phase 2 sprint plan from transcript and clarification artifacts."""
 
-    def __init__(self) -> None:
+    def __init__(self, planner_service: PlannerService | None = None) -> None:
         self.logger = get_logger(__name__)
+        self.planner_service = planner_service or PlannerService()
 
-    def _validate_transcript(self, transcript: str) -> None:
-        if not transcript or not transcript.strip():
-            raise ValueError('Meeting transcript must not be empty.')
-        if len(transcript.strip()) < 50:
-            self.logger.warning('Transcript is very short; output may lack detail.')
+    def generate_plan(
+        self,
+        transcript: str,
+        clarification_artifacts: Any,
+    ) -> PlannerOutput:
+        self._validate_transcript(transcript)
+        prompt = self.build_prompt(transcript, clarification_artifacts)
+        self.logger.info("Generating planner output from transcript and clarification artifacts.")
+        return self.planner_service.generate(prompt)
 
-    def _build_prompt(self, transcript: str) -> str:
-        return (
-            "You are an expert sprint planner. Create a detailed sprint series plan from this meeting transcript.\n\n"
-            "Requirements:\n"
-            "- Generate sprints series based on the transcript content\n"
-            "- Each sprint must have: sprint_name, sprint_number, goal, start_date, end_date, status, release_target, stakeholders, objectives, tasks\n"
-            "- Tasks must include: id, title, description, story_points (1-13), priority (High/Medium/Low), status (Planned), assignee (null), dependencies (array), tags (array)\n"
-            "- Use realistic dates starting from 2026-05-15\n"
-            "- Make the plan comprehensive but focused on the transcript's main topics\n\n"
-            f"Transcript:\n{transcript.strip()}\n\n"
-            "Return only valid JSON matching the required schema structure."
+    def build_prompt(self, transcript: str, clarification_artifacts: Any) -> str:
+        artifact_payload = self._serialize_clarification_artifacts(clarification_artifacts)
+        return "\n\n".join(
+            [
+                PLANNER_SYSTEM_PROMPT,
+                PLANNER_USER_PROMPT_TEMPLATE.format(
+                    transcript=transcript.strip(),
+                    clarification_artifacts=json.dumps(artifact_payload, sort_keys=True),
+                    output_schema=json.dumps(PLANNER_OUTPUT_JSON_SCHEMA, sort_keys=True),
+                ),
+            ]
         )
 
-    def plan_from_transcript(self, transcript: str) -> Dict[str, Any]:
-        self.logger.info('Starting sprint planning from transcript.')
-        self._validate_transcript(transcript)
+    def _validate_transcript(self, transcript: str) -> None:
+        if not isinstance(transcript, str) or not transcript.strip():
+            raise ValueError("Transcript must not be empty.")
 
-        start_time = time.perf_counter()
-        prompt = self._build_prompt(transcript)
-        service = LLMService()
-        llm_response = service.generate_sprint_plan(prompt, SPRINT_PLAN_JSON_SCHEMA)
-        self.logger.debug('Response from LLM: %s', llm_response)
-        self.logger.debug('Validating LLM response data.')
-        validated_plan = validate_sprint_plan(llm_response)
-        output = {
-            'plan': validated_plan.to_dict(),
-            # 'llm_source': llm_response['source'],
-            # 'llm_elapsed_seconds': llm_response['elapsed_seconds'],
-            'total_elapsed_seconds': round(time.perf_counter() - start_time, 3),
-        }
-        self.logger.info('Sprint planning completed successfully in %.2fs', output['total_elapsed_seconds'])
-        return output
+    def _serialize_clarification_artifacts(self, clarification_artifacts: Any) -> Any:
+        if clarification_artifacts is None:
+            return {}
+        if is_dataclass(clarification_artifacts):
+            return asdict(clarification_artifacts)
+        if isinstance(clarification_artifacts, dict):
+            return clarification_artifacts
+        if hasattr(clarification_artifacts, "to_dict"):
+            return clarification_artifacts.to_dict()
+        return clarification_artifacts
 
 
 def create_planner_agent() -> PlannerAgent:
     return PlannerAgent()
 
-# if __name__ == "__main__":
-#     agent = create_planner_agent()
-#     plan =  agent.plan_from_transcript("Build a login page.")
-#     print(json.dumps(plan, indent=2))
+
+__all__ = [
+    "PLANNER_SYSTEM_PROMPT",
+    "PLANNER_USER_PROMPT_TEMPLATE",
+    "PlannerAgent",
+    "create_planner_agent",
+]

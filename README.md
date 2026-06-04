@@ -1,77 +1,136 @@
 # TaskForge AI
 
-TaskForge AI is an AI-powered sprint planning assistant that converts unstructured meeting transcripts into structured sprint plans with task assignments.
+TaskForge AI is an AI delivery planning copilot that turns raw project discussions into persistent, evaluated sprint planning workspaces.
 
-It is built as an MVP to help development teams turn conversations into actionable sprint plans using agent-based reasoning, retrieval-augmented generation (RAG), and structured outputs.
+Phase 2 is complete. The product has evolved from a transcript-to-sprint generator into a React-based planning command center with clarification, streaming progress, employee-aware assignment, deterministic evaluation, warnings, controlled repair actions, and Trello export.
 
-## Table of Contents
+## Screenshots
 
-- [Project Overview](#project-overview)
-- [Architecture](#architecture)
-- [Key Features](#key-features)
-- [Getting Started](#getting-started)
-- [Environment Configuration](#environment-configuration)
-- [Running the Application](#running-the-application)
-- [API Endpoints](#api-endpoints)
-- [Data and Storage](#data-and-storage)
-- [Agents and Workflows](#agents-and-workflows)
-- [Trello Export](#trello-export)
-- [Logs](#logs)
-- [Project Status](#project-status)
-- [Contributing](#contributing)
+![TaskForge AI workspace command center](docs/assets/phase-2-workspace-command-center.png)
 
-## Project Overview
+![TaskForge AI employee management modal](docs/assets/phase-2-employee-management.png)
 
-TaskForge AI is designed to:
+Screenshot assets:
 
-- Extract sprint tasks from meeting transcripts
-- Generate structured sprint plans
-- Assign tasks to team members based on skills and availability
-- Store team context in a local RAG-enabled vector database
-- Provide a UI for planning, review, and Trello export
+- `docs/assets/phase-2-workspace-command-center.png`
+- `docs/assets/phase-2-employee-management.png`
 
-This repository is organized into separate layers for API, retrieval, agent logic, data services, and UI.
+## What It Does
+
+- Converts meeting transcripts and requirements into structured multi-sprint plans.
+- Detects missing planning context and asks optional clarification questions.
+- Retrieves employee profiles from local ChromaDB storage for assignment context.
+- Assigns tasks with deterministic scoring, profile matching, and concise reasoning summaries.
+- Scores generated plans for context relevance, assignment confidence, retrieval precision, sprint balance, and workload distribution.
+- Shows warnings for planning risks such as sprint overload, missing dependencies, low-confidence assignment, and missing QA ownership.
+- Provides user-applied repair actions for localized, deterministic plan corrections.
+- Persists planning workspaces in SQLite and lets the frontend hydrate saved workspaces.
+- Exports validated workspaces to Trello using request-scoped credentials and streamed export progress.
 
 ## Architecture
 
-- Backend: `FastAPI` (`app/main.py`)
-- UI: `Streamlit` (`ui/app.py`)
-- Embeddings: `sentence-transformers` using `BAAI/bge-small-en`
-- Vector database: `Chroma` persisted to `chroma_data/`
-- LLM providers: `Groq` primary, `Ollama` fallback
-- Agents:
-  - `PlannerAgent` extracts tasks and builds sprint structure
-  - `AssignerAgent` assigns tasks to employees using RAG
+TaskForge AI uses a split frontend/backend architecture.
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React, Vite, TypeScript, TailwindCSS, Radix/shadcn-style primitives | Interactive planning workspace |
+| Backend | FastAPI | API routes, orchestration, SSE streaming |
+| LLM | Groq primary, Ollama fallback | Planning, interpretation, reasoning summaries |
+| Embeddings | sentence-transformers, `BAAI/bge-small-en` | Employee profile embeddings |
+| Vector Store | ChromaDB | Local employee retrieval |
+| Workspace Store | SQLite | Persisted planning workspaces |
+| Export | Trello adapter behind provider-neutral export pipeline | Board, list, and card creation |
 
 Core directories:
 
-- `app/` - FastAPI application and routing
-- `ui/` - Streamlit frontend and API client
-- `agents/` - Planner and assigner agent logic
-- `services/` - LLM, embedding, and database services
-- `rag/` - ingestion and retrieval pipeline
-- `integrations/` - Trello export integration
-- `data/` - sample team and employee data
-- `models/` - validation models for sprint and employee data
+- `app/` - FastAPI app, API routes, orchestration, streaming helpers.
+- `agents/` - Planner, assigner, and clarification workflows.
+- `services/` - LLM, workspace, employee, evaluation, validation, and repair services.
+- `rag/` - retrieval, ingestion, and ranking pipeline.
+- `repositories/` - employee and export repository adapters.
+- `integrations/` - Trello client integration.
+- `models/` - Pydantic and dataclass contracts.
+- `ui/react-app/` - Phase 2 React planning workspace.
+- `context/phase-2/` - product, architecture, UI, standards, feature specs, and progress docs.
+- `tests/` - backend unit and orchestration coverage.
+
+## Phase 2 Workflow
+
+1. User pastes a transcript in the React workspace.
+2. Clarification preflight checks for missing scope, priorities, timeline, or stack.
+3. The backend streams planning progress through SSE.
+4. Planner creates sprint structure and task metadata.
+5. Retrieval finds employee candidates from local ChromaDB.
+6. Assigner selects owners and emits safe reasoning summaries.
+7. Evaluation and validation produce scores and warnings.
+8. Workspace state is persisted in SQLite.
+9. The frontend renders sprint boards, metrics, warnings, repair actions, and saved workspace hydration.
+10. User can apply deterministic repairs or export the final workspace to Trello.
 
 ## Key Features
 
-- Structured sprint planning from unstructured transcript text
-- Task grouping into sprint cycles with metadata
-- Skill-aware assignment via employee context retrieval
-- Persistent document embeddings + retrieval index
-- JSON export and Trello card export support
-- Employee CRUD endpoints for team management
+### AI Planning Workspace
+
+- Dark command-center UI.
+- Saved workspace sidebar.
+- Transcript input with streaming workflow status.
+- Sprint board rendering from persisted backend state.
+- Structured reasoning and progress visualization.
+- Accessible tooltips on key controls and evaluation metrics.
+
+### Clarification Engine
+
+- Detects missing planning context before sprint generation.
+- Asks up to three optional questions.
+- Appends user answers to the planning context without creating a chat workflow.
+
+### Evaluation and Warnings
+
+- Deterministic scoring for:
+  - context relevance,
+  - assignment confidence,
+  - retrieval precision,
+  - sprint balance,
+  - workload distribution.
+- Validation warnings for delivery risks.
+- Right-sidebar confidence and warning panels.
+
+### Self-Healing Planning
+
+- Lists repair candidates from warnings and evaluation thresholds.
+- Applies one user-approved repair at a time.
+- Keeps repair behavior backend-owned, deterministic, localized, and persisted.
+
+### Employee Management
+
+- Manage employee profiles in the React modal.
+- Auto-generated IDs such as `emp-001`.
+- Availability constrained to `High`, `Medium`, or `Low`.
+- Skill and role metadata stays synchronized with retrieval.
+- Voice-assisted extraction can fill employee profile fields and professional background.
+
+### Trello Export
+
+- Validates workspace readiness before export.
+- Uses runtime Trello credentials only; credentials are not persisted.
+- Maps sprints to Trello lists and tasks to cards.
+- Streams export progress to the frontend.
+- Stores export history metadata without secrets.
+- Uses a provider-neutral repository boundary so future project-management adapters can be added cleanly.
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.10+ (Python 3.11 recommended)
+- Python 3.11+
+- Node.js 20+
+- npm
 - Git
-- A virtual environment manager (recommended)
+- Optional: Groq API key
+- Optional: Ollama running locally for fallback generation
+- Optional: Trello API key/token for export
 
-### Install dependencies
+### Backend Setup
 
 From the repository root:
 
@@ -79,133 +138,112 @@ From the repository root:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install --upgrade pip
-pip install fastapi uvicorn[standard] streamlit requests groq sentence-transformers chromadb
+pip install -r requirements.txt
 ```
 
-> If you use a different environment manager, adjust the commands for your shell.
-
-## Environment Configuration
-
-TaskForge AI loads configuration from environment variables or a `.env` file at the repository root.
-
-Create a `.env` file containing any of the following values:
+Create a `.env` file when you need LLM or Trello integrations:
 
 ```text
 GROQ_API_KEY=your_groq_api_key
 GROQ_MODEL=openai/gpt-oss-20b
 GROQ_TIMEOUT=30
+
 OLLAMA_ENDPOINT=http://localhost:11434/api/generate
 OLLAMA_MODEL=gemma4:latest
 OLLAMA_TIMEOUT=60
-TRELLO_API_KEY=your_trello_api_key
-TRELLO_API_TOKEN=your_trello_api_token
+
 TRELLO_API_BASE_URL=https://api.trello.com/1
 ```
 
-Notes:
+Trello API key and token are entered in the frontend export modal for each request.
 
-- `GROQ_API_KEY` enables the primary Groq provider.
-- If Groq is unavailable, the system falls back to an Ollama local endpoint.
-- Trello credentials are required only for Trello export.
-
-## Running the Application
-
-### Start the backend API
-
-From the repository root:
+Start the backend:
 
 ```powershell
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### Start the Streamlit UI
+### Frontend Setup
 
-In a separate terminal, from the repository root:
+In a second terminal:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-streamlit run ui/app.py
+cd ui/react-app
+npm install
+npm run dev
 ```
 
-### Accessing the app
+Open:
 
-- Backend API: `http://localhost:8000`
-- Streamlit UI: `http://localhost:8501`
+- Frontend: `http://localhost:5173`
+- Backend health: `http://localhost:8000/api/health`
 
-## API Endpoints
+## API Overview
 
-The backend exposes the following API endpoints:
+Primary Phase 2 endpoints:
 
-- `GET /api/health` - health check
-- `POST /api/employee` - add a single employee
-- `POST /api/employees` - bulk add employees
-- `GET /api/employees` - list all employees
-- `GET /api/employee/{employee_id}` - fetch an employee by ID
-- `PUT /api/employee/{employee_id}` - update employee data
-- `DELETE /api/employee/{employee_id}` - delete employee data
-- `POST /api/plan-sprint` - generate a sprint plan from a transcript
-- `POST /api/export-trello` - export a sprint plan to Trello
+- `GET /api/health`
+- `POST /api/clarification`
+- `POST /api/generate-plan`
+- `POST /api/generate-plan/stream`
+- `GET /api/workspaces`
+- `GET /api/workspace/{workspace_id}`
+- `GET /api/workspace/{workspace_id}/repairs`
+- `POST /api/workspace/{workspace_id}/repair`
+- `POST /api/workspace/{workspace_id}/export/trello/validate`
+- `POST /api/workspace/{workspace_id}/export/trello`
+- `POST /api/workspace/{workspace_id}/export/trello/stream`
+- `GET /api/workspace/{workspace_id}/exports`
+- `GET /api/employees`
+- `POST /api/employees`
+- `POST /api/employees/extract`
+- `GET /api/employees/{employee_id}`
+- `PUT /api/employees/{employee_id}`
+- `DELETE /api/employees/{employee_id}`
 
-### Example sprint plan request
-
-```json
-{
-  "transcript": "We need to launch the new onboarding flow, fix the login bug, and prepare the release notes for next sprint."
-}
-```
+Legacy compatibility endpoints still exist for earlier employee ingestion and Trello export paths, but the React workspace uses the Phase 2 endpoints above.
 
 ## Data and Storage
 
-- `data/team.json` contains sample employee/team metadata.
-- `chroma_data/` stores the persistent Chroma vector database files.
-- `logs/` stores daily log files generated by the backend.
+- `chroma_data/` stores local ChromaDB collections for employee retrieval.
+- SQLite workspace persistence is managed by `services/workspace/sqlite_repository.py`.
+- `workspace_data/` is ignored for local workspace artifacts.
+- `logs/` stores backend logs.
+- Trello credentials are request-scoped and must not be stored in persistence, logs, or frontend storage.
 
-## Agents and Workflows
+## Testing and Verification
 
-TaskForge AI separates responsibilities into two primary agents:
+Backend tests:
 
-- `PlannerAgent` (`agents/planner_agent.py`): extracts tasks and constructs the sprint structure from transcript text.
-- `AssignerAgent` (`agents/assigner_agent.py`): assigns tasks using retrieved employee context and RAG results.
-
-The backend orchestration flow is:
-
-1. User supplies transcript via `/api/plan-sprint`
-2. PlannerAgent creates a sprint plan
-3. AssignerAgent assigns employees to tasks
-4. Final plan is returned as structured JSON
-
-## Trello Export
-
-The Streamlit UI and backend support exporting generated sprint tasks to Trello.
-
-- Provide a Trello list ID
-- Use API key/token from `.env` or pass them in the request
-- Export creates cards for assigned tasks in the specified list
-
-## Logs
-
-Backend logs are stored in `logs/`.
-
-Each run appends log entries to a daily file named like:
-
-```text
-logs/TaskForgeAI 2026-05-13.log
+```powershell
+python -m pytest
 ```
+
+Frontend production build:
+
+```powershell
+cd ui/react-app
+npm run build
+```
+
+Current note: frontend build passes with an existing generated CSS optimizer warning from the UI toolchain. Some historical full-suite backend runs documented in `context/phase-2/progress-tracker.md` note unrelated validation expectation failures, while focused Phase 2 workflow suites have been verified throughout implementation.
 
 ## Project Status
 
-TaskForge AI is currently an MVP in active development.
+Phase 2 is complete.
 
-- Backend API and sprint planning flow are implemented
-- Employee ingestion and retrieval service are available
-- Streamlit frontend is present
-- Trello export integration exists, pending validation
+Completed capabilities include:
 
-## Contributing
+- persistent AI planning workspace,
+- SSE planning progress,
+- clarification preflight,
+- employee retrieval and management,
+- deterministic assignment selection,
+- evaluation metrics,
+- warning generation,
+- self-healing repair actions,
+- saved workspace hydration,
+- Trello export workflow,
+- tooltip-polished frontend controls.
 
-Contributions are welcome. Suggested next steps:
-
-1. Add a `requirements.txt` file for reproducible installs
-2. Improve employee metadata validation
-3. Add automated test coverage for API endpoints and agents
-4. Validate Trello export end-to-end with a live board
+See `context/phase-2/progress-tracker.md` for the detailed implementation history.
