@@ -3,10 +3,12 @@ import { useWorkspace } from '../hooks/useWorkspace'
 
 interface TopBarProps {
   onManageEmployees: () => void
+  onExportTrello: () => void
 }
 
-export default function TopBar({ onManageEmployees }: TopBarProps) {
-  const { workflow } = useWorkspace()
+export default function TopBar({ onExportTrello, onManageEmployees }: TopBarProps) {
+  const { workflow, workspace } = useWorkspace()
+  const exportDisabled = !workspace || workflow.status === 'connecting' || workflow.status === 'streaming' || workflow.status === 'hydrating'
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-slate-800 bg-slate-950/95 px-4 backdrop-blur-xl xl:px-8">
@@ -33,9 +35,11 @@ export default function TopBar({ onManageEmployees }: TopBarProps) {
           Manage Employees
         </button>
         <button
-          disabled
+          disabled={exportDisabled}
           className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-slate-400 transition hover:border-slate-600"
-          title="Available in Phase 2 Task 6"
+          title={workspace ? 'Export current workspace to Trello' : 'Generate or load a workspace before export'}
+          type="button"
+          onClick={onExportTrello}
         >
           <Download className="h-4 w-4" />
           Export

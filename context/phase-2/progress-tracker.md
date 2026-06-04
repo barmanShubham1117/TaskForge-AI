@@ -123,6 +123,7 @@
 - Frontend repair API service, repair hooks, and right-sidebar repair actions panel added
 - Repair backend unit and orchestration coverage added under `tests/repair/` and `tests/orchestration/`
 - Employee Management Modal feature spec added under `context/phase-2/feature-specs/20_employee_management_modal.md`
+- Trello Export System feature spec added under `context/phase-2/feature-specs/21_trello_export_system.md`
 - Employee CRUD backend models added under `models/employee/`
 - Chroma-backed employee repository and employee service layer added under `repositories/employees/` and `services/employees/`
 - Managed employee API routes added under `app/api/employees.py` and registered in `app/main.py`
@@ -139,6 +140,7 @@
 
 ## In Progress
 - Conversational Sprint Editing implementation is ready for the next bounded workflow slice
+- Trello Export System is specified and ready for a later export workflow slice
 
 ---
 
@@ -146,6 +148,7 @@
 - Implement Conversational Sprint Editing backend operation contracts, deterministic parser, operation validator, operation engine, edit pipeline, API route, and focused tests
 - Implement Conversational Sprint Editing frontend service, hook, compact left-sidebar edit composer, operation feedback, and production build verification
 - Review Self-Healing Planning behavior against live persisted workspaces after Conversational Sprint Editing lands
+- Implement Trello Export System backend and frontend after the current conversational editing workflow is completed
 
 ---
 
@@ -298,3 +301,6 @@
 - Ensured form-only employee updates preserve `additional_info`, while voice-enriched create/update can set `additional_info` from the LLM extraction result.
 - Verified employee service, retrieval ranking, and assignment policy tests on 2026-06-04: 17 passed.
 - Verified frontend `npm run build` on 2026-06-04. Build passed with the existing generated CSS optimizer warning.
+- Added Task 21 Trello Export System feature spec on 2026-06-04.
+- The spec defines runtime Trello credential handling, WorkspaceState export validation, provider-neutral export architecture, Trello board/list/card mapping, SSE progress events, retry and partial-failure behavior, export history metadata, frontend modal workflow, export history UI, testing strategy, risks, and acceptance criteria.
+- Updated Task 21 Trello Export System spec on 2026-06-04 to require repository-style plug-in provider architecture, an export repository interface, provider registry, and Trello as an adapter so Jira or other PM tools can be added with minimal orchestration changes.

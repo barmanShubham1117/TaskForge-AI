@@ -12,6 +12,7 @@ class WorkspaceMetadataSchema(BaseModel):
     created_at: str | None = None
     updated_at: str | None = None
     clarification: dict[str, Any] | None = None
+    exports: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class TaskSchema(BaseModel):

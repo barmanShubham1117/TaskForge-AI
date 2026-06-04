@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 from app.config import settings
 from app.api.clarification import router as clarification_router
+from app.api.export import router as export_router
 from app.api.plan import router as plan_router
 from app.api.plan_stream import router as plan_stream_router
 from app.api.repair import router as repair_router
@@ -66,6 +67,7 @@ app.include_router(plan_stream_router, prefix="/api")
 app.include_router(clarification_router, prefix="/api")
 app.include_router(repair_router, prefix="/api")
 app.include_router(employees_router, prefix="/api")
+app.include_router(export_router, prefix="/api")
 
 
 class AddEmployeeRequest(BaseModel):

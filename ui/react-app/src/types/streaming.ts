@@ -14,6 +14,22 @@ export const streamEventNames = [
   'workspace.persisted',
   'workspace.updated',
   'stream.keepalive',
+  'export.started',
+  'export.validation.passed',
+  'export.validation.failed',
+  'export.credentials.validated',
+  'export.board.creating',
+  'export.board.created',
+  'export.list.creating',
+  'export.list.created',
+  'export.card.creating',
+  'export.card.created',
+  'export.card.failed',
+  'export.progress',
+  'export.history.updated',
+  'export.completed',
+  'export.failed',
+  'export.cancelled',
 ] as const
 
 export type StreamEventName = (typeof streamEventNames)[number]
